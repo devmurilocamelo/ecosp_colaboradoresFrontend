@@ -1,0 +1,12 @@
+/* ==========================================================================
+   COMPONENTE · Card de Métrica de impacto
+   Issue: AGL-18 · Figma: "Card/Métrica" · Roteiro E5
+   CO₂ evitado · Água poupada · Energia economizada · Árvores salvas
+
+   Seletores previstos: .metric, .metric__label, .metric__icon, .metric__value,
+   .metric__unit, .metric__formula
+
+   A fazer:
+   - [ ] ícone em círculo var(--color-accent) com traço var(--color-on-accent)
+   - [ ] valor com .text-number-l
+   ========================================================================== */

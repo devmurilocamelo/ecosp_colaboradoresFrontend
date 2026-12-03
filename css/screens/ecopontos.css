@@ -1,0 +1,11 @@
+/* ==========================================================================
+   TELA · Ecopontos
+   Issue: AGL-17 · Figma: "Desktop / 02 Ecopontos", "02b · Eletrônicos" · Roteiro E4
+
+   Blocos (ver index.html › #ecopontos):
+   .page-head, .search (busca por bairro → ?neighborhood=), .filter-bar, #ecopontos-lista
+
+   A fazer:
+   - [ ] barra de filtros sticky logo abaixo do header
+   - [ ] grade 3 colunas (≥1024px) → 1 coluna (375px)
+   ========================================================================== */

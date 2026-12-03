@@ -1,0 +1,12 @@
+/* ==========================================================================
+   COMPONENTE · Pill de filtro (Ecopontos)
+   Issue: AGL-17 · Figma: "FilterPill" (Default/Hover/Active/Focus) · Roteiro E4
+
+   Seletores previstos: .filter-bar, .pill, .pill__swatch, .pill__count,
+   .pill[aria-pressed="true"]  ← filtro ativo
+
+   A fazer:
+   - [ ] ativo com realce forte: fundo var(--color-invert-bg), texto var(--color-invert-ink)
+   - [ ] hover: fundo var(--color-surface-2)
+   - [ ] no mobile as pills QUEBRAM linha (flex-wrap) — sem scroll horizontal
+   ========================================================================== */

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoSP Experience · Totem & App</title>
+  <meta name="description" content="Encontre ecopontos, acompanhe seu extrato de EcoPoints e resgate benefícios da cidade de São Paulo.">
+  <meta name="theme-color" content="#1C3144">
+
+  <!-- Evita "piscar" o tema errado: aplica o tema salvo antes do CSS (AGL-13) -->
+  <!-- TODO AGL-13: script inline curto que lê localStorage("ecosp-theme") e define data-theme -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Instrument+Sans:wght@500;600&family=Roboto+Mono:wght@400;500;700&display=swap">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css">
+
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- =====================================================================
+       SPLASH · AGL-14 · Roteiro E9
+       0 → 100% em exatamente 3000 ms, depois fade-out e libera a interface
+       ===================================================================== -->
+  <div class="splash" id="splash" role="status" aria-live="polite">
+    <div class="splash__logo" aria-hidden="true">
+      <svg class="icon icon--xl"><use href="assets/icons/sprite.svg#recycle"></use></svg>
+    </div>
+    <p class="splash__title text-display-l text-gradient">EcoSP Experience</p>
+    <p class="splash__subtitle text-label text-muted">Inicializando totem…</p>
+    <div class="progress" id="splash-progress" role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="progress__bar"></span>
+    </div>
+    <span class="splash__percent text-label" id="splash-percent">0%</span>
+  </div>
+
+  <!-- =====================================================================
+       HEADER · AGL-12
+       ===================================================================== -->
+  <header class="site-header">
+    <a class="site-header__brand" href="#inicio" data-route="inicio" aria-label="EcoSP — página inicial">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#recycle"></use></svg>
+      <span>EcoSP</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navegação principal">
+      <ul role="list">
+        <li><a class="site-nav__link" href="#inicio" data-route="inicio"><span class="text-label-s">01</span> Início</a></li>
+        <li><a class="site-nav__link" href="#ecopontos" data-route="ecopontos"><span class="text-label-s">02</span> Ecopontos</a></li>
+        <li><a class="site-nav__link" href="#extrato" data-route="extrato"><span class="text-label-s">03</span> Extrato</a></li>
+        <li><a class="site-nav__link" href="#recompensas" data-route="recompensas"><span class="text-label-s">04</span> Recompensas</a></li>
+      </ul>
+    </nav>
+
+    <p class="site-header__saldo">
+      <span class="text-label-s text-muted">Saldo</span>
+      <strong class="text-label text-points" data-bind="saldo">— pts</strong>
+    </p>
+
+    <!-- AGL-13 · aria-pressed indica o tema escuro ativo -->
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Alternar tema claro/escuro">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#sun"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#moon"></use></svg>
+    </button>
+  </header>
+
+  <!-- Ticker "Últimos descartes" · AGL-16 -->
+  <div class="ticker" aria-label="Últimos descartes na rede">
+    <ul class="ticker__track" role="list" id="ticker-lista"><!-- preenchido via JS --></ul>
+  </div>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- ===================================================================
+         TELA INÍCIO · AGL-16
+         =================================================================== -->
+    <!-- .is-active aqui só para a tela aparecer enquanto o router (AGL-12) não existe -->
+    <section class="screen is-active" id="inicio" data-screen="inicio" aria-labelledby="inicio-titulo">
+      <section class="section hero">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <p class="text-label text-muted">São Paulo · Rede EcoSP</p>
+            <h1 id="inicio-titulo" class="text-display-xl">Recicle hoje. <span class="text-gradient">Resgate amanhã.</span></h1>
+            <p class="text-body-l text-muted"><!-- subtítulo --></p>
+            <div class="cluster hero__ctas">
+              <a class="btn btn--primary" href="#ecopontos" data-route="ecopontos">Encontrar ecoponto</a>
+              <a class="btn btn--secondary" href="#recompensas" data-route="recompensas">Ver recompensas</a>
+            </div>
+            <dl class="hero__stats"><!-- números rápidos --></dl>
+          </div>
+          <aside class="hero__orbit" aria-label="Seu saldo"><!-- card com partículas + saldo --></aside>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="pontos-titulo">
+        <div class="container">
+          <header class="section-head">
+            <h2 id="pontos-titulo">Pontos por categoria</h2>
+          </header>
+          <ul class="grid grid--5 points-grid" role="list" id="inicio-categorias"><!-- GET /api/categories --></ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="destaques-titulo">
+        <div class="container">
+          <header class="section-head">
+            <h2 id="destaques-titulo">Ecopontos em destaque</h2>
+            <a class="btn btn--secondary" href="#ecopontos" data-route="ecopontos">Ver todos</a>
+          </header>
+          <div class="grid" id="inicio-destaques"><!-- template #tpl-ecoponto --></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="impacto-titulo">
+        <div class="container">
+          <header class="section-head">
+            <h2 id="impacto-titulo">Seu impacto ecológico</h2>
+            <a class="btn btn--primary" href="#extrato" data-route="extrato">Abrir extrato</a>
+          </header>
+          <div class="grid grid--4" id="inicio-impacto"><!-- template #tpl-metrica --></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================================================================
+         TELA ECOPONTOS · AGL-17 · Roteiro E4
+         =================================================================== -->
+    <section class="screen" id="ecopontos" data-screen="ecopontos" aria-labelledby="ecopontos-titulo">
+      <header class="section page-head">
+        <div class="container">
+          <p class="text-label text-muted">02 / Ecopontos</p>
+          <h1 id="ecopontos-titulo" class="text-display-l">Ecopontos da capital</h1>
+          <form class="search" role="search" id="ecopontos-busca">
+            <label class="sr-only" for="busca-bairro">Buscar por bairro</label>
+            <input id="busca-bairro" name="neighborhood" type="search" placeholder="Buscar por bairro">
+          </form>
+        </div>
+      </header>
+
+      <div class="filter-bar" role="toolbar" aria-label="Filtrar por material">
+        <div class="container cluster" id="ecopontos-filtros">
+          <!-- data-material = slug de GET /api/categories -->
+          <button class="pill" type="button" data-material="todos" aria-pressed="true">Todos</button>
+          <button class="pill" type="button" data-material="plasticos" aria-pressed="false">Plásticos</button>
+          <button class="pill" type="button" data-material="papeis" aria-pressed="false">Papéis</button>
+          <button class="pill" type="button" data-material="metais" aria-pressed="false">Metais</button>
+          <button class="pill" type="button" data-material="vidros" aria-pressed="false">Vidro</button>
+          <button class="pill" type="button" data-material="eletronicos" aria-pressed="false">Eletrônicos</button>
+          <p class="text-label-s text-muted" aria-live="polite" id="ecopontos-contagem"></p>
+        </div>
+      </div>
+
+      <section class="section" aria-label="Catálogo de ecopontos">
+        <div class="container grid" id="ecopontos-lista"><!-- template #tpl-ecoponto --></div>
+      </section>
+    </section>
+
+    <!-- ===================================================================
+         TELA EXTRATO · AGL-18 · Roteiro E5
+         =================================================================== -->
+    <section class="screen" id="extrato" data-screen="extrato" aria-labelledby="extrato-titulo">
+      <header class="section page-head">
+        <div class="container">
+          <p class="text-label text-muted">03 / Extrato</p>
+          <h1 id="extrato-titulo" class="text-display-l">Extrato de pontos</h1>
+        </div>
+      </header>
+
+      <section class="section" aria-label="Resumo">
+        <div class="container summary">
+          <article class="summary__saldo" aria-live="polite"><!-- saldo acumulado --></article>
+          <article class="summary__nivel"><!-- nível + .progress --></article>
+          <article class="summary__meta"><!-- meta mensal + .progress --></article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="extrato-impacto-titulo">
+        <div class="container">
+          <h2 id="extrato-impacto-titulo" class="text-label text-muted">Impacto ambiental consolidado</h2>
+          <div class="grid grid--4" id="extrato-impacto"><!-- template #tpl-metrica --></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="historico-titulo">
+        <div class="container">
+          <h2 id="historico-titulo">Histórico de descartes</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Descartes e resgates do cidadão</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Protocolo</th>
+                  <th scope="col">Ecoponto</th>
+                  <th scope="col">Material</th>
+                  <th scope="col">Peso (kg)</th>
+                  <th scope="col">Pontuação</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="extrato-historico"><!-- template #tpl-historico --></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================================================================
+         TELA RECOMPENSAS · AGL-19 · Roteiro E6
+         =================================================================== -->
+    <section class="screen" id="recompensas" data-screen="recompensas" aria-labelledby="recompensas-titulo">
+      <header class="section page-head">
+        <div class="container">
+          <p class="text-label text-muted">04 / Recompensas</p>
+          <h1 id="recompensas-titulo" class="text-display-l">Troque pontos por cidade</h1>
+          <aside class="saldo-panel" aria-live="polite">
+            <span class="text-label-s">Saldo disponível</span>
+            <strong class="text-number-l" data-bind="saldo">—</strong>
+          </aside>
+        </div>
+      </header>
+
+      <section class="section" aria-label="Catálogo de benefícios">
+        <div class="container grid" id="recompensas-lista"><!-- template #tpl-recompensa --></div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-label-s">EcoSP Totem & App · Prefeitura de São Paulo</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       BOTTOM NAV (mobile) · AGL-12 / AGL-21 · Roteiro E7
+       ===================================================================== -->
+  <nav class="bottom-nav" aria-label="Navegação inferior">
+    <a class="bottom-nav__link" href="#inicio" data-route="inicio">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#home"></use></svg><span>Início</span>
+    </a>
+    <a class="bottom-nav__link" href="#ecopontos" data-route="ecopontos">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#map-pin"></use></svg><span>Ecopontos</span>
+    </a>
+    <a class="bottom-nav__link" href="#extrato" data-route="extrato">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#receipt"></use></svg><span>Extrato</span>
+    </a>
+    <a class="bottom-nav__link" href="#recompensas" data-route="recompensas">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#gift"></use></svg><span>Recompensas</span>
+    </a>
+  </nav>
+
+  <!-- Região de avisos (saldo insuficiente, resgate confirmado) · AGL-19 -->
+  <div class="toast-region" id="toast-region" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- =====================================================================
+       MODAL · Voucher gerado · AGL-19
+       ===================================================================== -->
+  <dialog class="modal" id="modal-voucher" aria-labelledby="voucher-titulo">
+    <div class="modal__body">
+      <button class="modal__close touch" type="button" data-close aria-label="Fechar">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#x"></use></svg>
+      </button>
+      <p class="text-label text-action">Resgate confirmado</p>
+      <h2 id="voucher-titulo"><!-- nome do benefício --></h2>
+      <p class="voucher-code text-h2" id="voucher-codigo"><!-- VCH-XXXXXX --></p>
+      <dl class="voucher-resumo"><!-- débito · novo saldo · extrato --></dl>
+    </div>
+  </dialog>
+
+  <!-- =====================================================================
+       MODAL · Newsletter (abre aos 20 s) · AGL-20 · Roteiro E10
+       ===================================================================== -->
+  <dialog class="modal" id="modal-newsletter" aria-labelledby="newsletter-titulo">
+    <div class="modal__body">
+      <button class="modal__close touch" type="button" data-close aria-label="Fechar">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#x"></use></svg>
+      </button>
+      <p class="text-label text-action">Newsletter EcoSP</p>
+      <h2 id="newsletter-titulo">Novos ecopontos e mutirões direto no seu e-mail</h2>
+      <form class="newsletter__form" id="newsletter-form" novalidate>
+        <label class="text-label-s" for="newsletter-email">Seu e-mail</label>
+        <input id="newsletter-email" name="email" type="email" autocomplete="email" required aria-describedby="newsletter-erro">
+        <p class="field__error" id="newsletter-erro" role="alert"></p>
+        <button class="btn btn--action" type="submit">Quero receber</button>
+      </form>
+      <div class="newsletter__success" hidden><!-- mensagem de sucesso --></div>
+    </div>
+  </dialog>
+
+  <!-- =====================================================================
+       TEMPLATES (clonados pelo JS — não aparecem na tela)
+       ===================================================================== -->
+  <template id="tpl-ecoponto">
+    <article class="card card--ecoponto">
+      <div class="card__map"></div>
+      <div class="card__meta"></div>
+      <h3 class="card__title"></h3>
+      <ul class="card__info" role="list"></ul>
+      <ul class="card__badges" role="list" aria-label="Materiais aceitos"></ul>
+    </article>
+  </template>
+
+  <template id="tpl-recompensa">
+    <article class="card card--recompensa">
+      <span class="card__category"></span>
+      <span class="card__icon" aria-hidden="true"></span>
+      <h3 class="card__title"></h3>
+      <p class="card__desc"></p>
+      <p class="card__cost"></p>
+      <button class="btn btn--points" type="button">Resgatar</button>
+      <p class="card__missing" hidden></p>
+    </article>
+  </template>
+
+  <template id="tpl-metrica">
+    <article class="metric">
+      <p class="metric__label text-label"></p>
+      <span class="metric__icon" aria-hidden="true"></span>
+      <p class="metric__value text-number-l"></p>
+      <p class="metric__formula text-label-s text-muted"></p>
+    </article>
+  </template>
+
+  <template id="tpl-historico">
+    <tr>
+      <td data-label="Data"></td>
+      <td data-label="Protocolo"></td>
+      <td data-label="Ecoponto"></td>
+      <td data-label="Material"></td>
+      <td data-label="Peso (kg)"></td>
+      <td data-label="Pontuação"></td>
+      <td data-label="Status"></td>
+    </tr>
+  </template>
+</body>
+</html>

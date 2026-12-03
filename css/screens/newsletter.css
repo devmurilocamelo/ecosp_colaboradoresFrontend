@@ -1,0 +1,12 @@
+/* ==========================================================================
+   TELA · Modal de Newsletter
+   Issue: AGL-20 · Figma: "Desktop / 05 Newsletter (20s)" + estados · Roteiro E10
+
+   Seletores previstos: #modal-newsletter, .newsletter__band, .newsletter__form,
+   .field, .field__input, .field__error, .newsletter__success
+
+   A fazer:
+   - [ ] faixa azul-marinho com partículas no topo do modal
+   - [ ] input com estado de erro (borda var(--color-danger) + mensagem)
+   - [ ] estado de sucesso
+   ========================================================================== */

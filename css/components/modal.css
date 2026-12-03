@@ -1,0 +1,12 @@
+/* ==========================================================================
+   COMPONENTE · Modal (<dialog>)
+   Issues: AGL-19 (voucher gerado) / AGL-20 (newsletter) · Roteiro E6 + E10
+
+   Seletores previstos: .modal, .modal::backdrop, .modal__close, .modal__body
+
+   A fazer:
+   - [ ] ::backdrop com var(--color-scrim) + backdrop-filter: blur(8px)
+   - [ ] cartão var(--color-surface), raio var(--radius-modal), sombra var(--shadow-modal)
+   - [ ] entrada/saída suave (opacity + translateY)
+   - [ ] < 640px: vira bottom sheet (preso na base, cantos superiores arredondados)
+   ========================================================================== */

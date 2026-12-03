@@ -1,0 +1,15 @@
+/* ==========================================================================
+   COMPONENTE · Card de Ecoponto
+   Issues: AGL-17 / AGL-22 · Figma: "Card/Ecoponto" (Default/Hover) · Roteiro E2 + E4
+
+   Estrutura prevista (<article class="card card--ecoponto">):
+   .card__map      faixa com zona, coordenadas e pino (latitude/longitude)
+   .card__meta     bairro · #id  +  .status (Aberto agora / Fecha às 17h)
+   .card__title    name
+   .card__info     address, operating_hours, contact_phone (com ícones)
+   .card__badges   accepted_categories → .badge
+
+   A fazer:
+   - [ ] hover/focus-within: translateY(-4px), var(--shadow-hover), borda var(--color-brand)
+   - [ ] entrada escalonada: classe .is-visible + transition-delay por índice (ver js/utils/reveal.js)
+   ========================================================================== */

@@ -1,0 +1,13 @@
+/* ==========================================================================
+   TELA · Recompensas
+   Issue: AGL-19 · Figma: "Desktop / 04 Recompensas", "04b", "04c" · Roteiro E6
+
+   Blocos (ver index.html › #recompensas):
+   .saldo-panel       saldo disponível em destaque (var(--color-points))
+   .steps             "Escolha · Validamos · Você recebe o código"
+   #recompensas-lista grade de .card--recompensa
+   #modal-voucher     confirmação com código do voucher
+
+   A fazer:
+   - [ ] animação curta no número do saldo quando ele muda
+   ========================================================================== */

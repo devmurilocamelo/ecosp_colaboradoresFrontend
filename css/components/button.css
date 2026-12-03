@@ -1,0 +1,17 @@
+/* ==========================================================================
+   COMPONENTE · Button
+   Issues: AGL-22 (microinterações) · Figma: "Button" (Style × State)
+
+   Variantes previstas:
+   .btn                  base (pílula, altura mínima 44px, ícone opcional)
+   .btn--primary         fundo var(--color-invert-bg), texto var(--color-invert-ink)
+   .btn--action          fundo var(--color-action), texto var(--color-on-brand)
+   .btn--points          fundo var(--color-points), texto var(--color-on-points)  ← "Resgatar"
+   .btn--secondary       contorno var(--color-line)
+   .btn--ghost           sem fundo e sem borda
+   .btn:disabled / [aria-disabled="true"]
+
+   A fazer:
+   - [ ] estados :hover (sombra var(--shadow-hover)), :active (scale .98), :focus-visible
+   - [ ] transições com var(--duration-fast) var(--ease-out)
+   ========================================================================== */

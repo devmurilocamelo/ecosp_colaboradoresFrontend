@@ -1,0 +1,3 @@
+# Fontes locais (opcional). Hoje as fontes vêm do Google Fonts no index.html.
+# Se a prova for sem internet, baixe Instrument Sans, DM Sans e Roboto Mono (.woff2) para cá
+# e troque o <link> por @font-face em css/base/typography.css.

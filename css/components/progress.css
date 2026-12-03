@@ -1,0 +1,12 @@
+/* ==========================================================================
+   COMPONENTE · Barra de progresso
+   Issues: AGL-14 (splash) / AGL-18 (nível e meta) · Roteiro E5 + E9
+
+   Seletores previstos: .progress (role="progressbar"), .progress__bar
+   A largura da barra vem de --progress (0–1) definido pelo JS:
+     .progress__bar { transform: scaleX(var(--progress, 0)); transform-origin: left; }
+
+   A fazer:
+   - [ ] trilho var(--color-surface-2), barra var(--color-brand)
+   - [ ] variante .progress--meta com barra var(--color-accent)
+   ========================================================================== */

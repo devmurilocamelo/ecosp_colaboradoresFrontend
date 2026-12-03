@@ -1,0 +1,11 @@
+/* ==========================================================================
+   COMPONENTE · Ticker "Últimos descartes"
+   Issue: AGL-16 (Tela Início) · Figma: "Ticker/Últimos descartes"
+
+   Seletores previstos: .ticker, .ticker__track, .ticker__item
+
+   A fazer:
+   - [ ] faixa de altura var(--ticker-h), fundo var(--color-surface), borda inferior
+   - [ ] rolagem contínua com @keyframes (pausar em :hover e em prefers-reduced-motion)
+   - [ ] pontos (+100 pts) em var(--color-points)
+   ========================================================================== */

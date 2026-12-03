@@ -1,0 +1,13 @@
+/* ==========================================================================
+   COMPONENTE · Badge de material
+   Issue: AGL-17 · Figma: "Badge/Material"
+
+   Seletores previstos:
+   .badge                      pílula com borda var(--color-line), fundo var(--color-surface)
+   .badge::before              bolinha 8px com a cor do material
+   .badge[data-material="plasticos|papeis|metais|vidros|eletronicos"]
+     → usar var(--material-<slug>) (mesmo slug de GET /api/categories)
+
+   A fazer:
+   - [ ] texto em fonte mono (classe .text-label-s)
+   ========================================================================== */

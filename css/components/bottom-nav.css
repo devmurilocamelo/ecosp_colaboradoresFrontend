@@ -1,0 +1,14 @@
+/* ==========================================================================
+   COMPONENTE · Bottom Navigation (mobile)
+   Issue: AGL-12 / AGL-21 · Figma: "BottomNav" e "NavItem/Bottom"
+   Roteiro E7: fixa na base da viewport e sincronizada com as 4 telas.
+
+   Seletores previstos: .bottom-nav, .bottom-nav__link, .bottom-nav__icon,
+   .bottom-nav__link.is-active (aria-current="page")
+
+   A fazer:
+   - [ ] position: fixed; bottom: 0; altura var(--bottom-nav-h); z-index var(--z-bottom-nav)
+   - [ ] 4 itens com ícone + rótulo, área de toque ≥ var(--size-touch)
+   - [ ] item ativo: pílula var(--color-accent) atrás do ícone, ícone var(--color-on-accent)
+   - [ ] só aparece em telas < 640px
+   ========================================================================== */
