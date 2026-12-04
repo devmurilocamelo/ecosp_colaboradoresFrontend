@@ -148,12 +148,24 @@
         <p>Acompanhe seu saldo em tempo real, evolução mensal e o histórico detalhado dos seus descartes sustentáveis.</p>
       </header>
 
+      <p class="alert alert-error" id="extratoAviso" role="status" hidden></p>
+
       <div class="extrato-grid">
         <article class="card statement-balance">
           <p class="eyebrow">Saldo acumulado atual</p>
           <p class="balance-value"><strong data-saldo>1.250</strong> <span>pts</span></p>
-          <p class="level-badge level-badge-block"><span aria-hidden="true">🌟</span> Cidadão Sustentável • Nível Prata</p>
-          <p class="muted">Você já reciclou <strong>28.7 kg</strong> este mês. Continue assim para atingir o Nível Ouro!</p>
+          <p class="level-badge level-badge-block"><span aria-hidden="true">🌟</span> <span id="extratoNivel">Cidadão Sustentável • Nível Prata</span></p>
+          <p class="muted">Você já reciclou <strong id="extratoKgMes">28.7 kg</strong> este mês. <span id="extratoProximo">Continue assim para atingir o Nível Ouro!</span></p>
+
+          <div class="goal">
+            <div class="goal-head">
+              <span>Meta Mensal de Reciclagem</span>
+              <span id="extratoMetaTexto">0 / 10 kg</span>
+            </div>
+            <div class="progress" id="extratoMetaBarra" role="progressbar" aria-label="Meta mensal de reciclagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="progress-bar" id="extratoMetaPreenchimento" style="width: 0%"></span>
+            </div>
+          </div>
         </article>
 
         <section class="card" aria-labelledby="impacto-consolidado">
@@ -161,22 +173,22 @@
           <div class="impact-grid impact-grid-3">
             <article class="impact-card">
               <span class="impact-icon" aria-hidden="true">🌿</span>
-              <strong>18.5 kg</strong>
+              <strong data-impact="co2">18.5 kg</strong>
               <span>CO₂ evitado</span>
             </article>
             <article class="impact-card">
               <span class="impact-icon" aria-hidden="true">💧</span>
-              <strong>340 L</strong>
+              <strong data-impact="agua">340 L</strong>
               <span>Água poupada</span>
             </article>
             <article class="impact-card">
               <span class="impact-icon" aria-hidden="true">⚡</span>
-              <strong>42 kWh</strong>
+              <strong data-impact="energia">42 kWh</strong>
               <span>Energia salva</span>
             </article>
             <article class="impact-card">
               <span class="impact-icon" aria-hidden="true">🌳</span>
-              <strong>2.4</strong>
+              <strong data-impact="arvores">2.4</strong>
               <span>Árvores salvas</span>
             </article>
           </div>
