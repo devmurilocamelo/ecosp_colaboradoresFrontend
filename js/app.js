@@ -1,14 +1,16 @@
 /* =========================================================================
    EcoSP Experience · Totem & App — Módulo E
    app.js — dados, navegação SPA, splash, filtros, extrato, resgate,
-   tema claro/escuro e newsletter.
+   tema claro/escuro, newsletter e integração com ecopoints.php.
    ========================================================================= */
 (function () {
   'use strict';
 
   /* ---------------------------------------------------------------------
-     1. DADOS
+1. CONFIGURAÇÃO E DADOS
      --------------------------------------------------------------------- */
+  var API_ECOPOINTS_URL = 'http://localhost/ecosp_projetoColaboradores/ecopoints.php';
+
   var SPLASH_MS = 3000;
   var NEWSLETTER_MS = 20000;
   var STORAGE = {
@@ -26,6 +28,35 @@
     eletronicos: 'Eletrônicos'
   };
 
+  var MATERIAL_META = {
+    plasticos:   { label: 'Plásticos',   icon: '🧴', cls: 'tag-plasticos' },
+    papeis:      { label: 'Papéis',      icon: '📦', cls: 'tag-papeis' },
+    metais:      { label: 'Metais',      icon: '🥫', cls: 'tag-metais' },
+    vidros:      { label: 'Vidros',      icon: '🍾', cls: 'tag-vidros' },
+    eletronicos: { label: 'Eletrônicos', icon: '💻', cls: 'tag-eletronicos' }
+  };
+
+  var ZONAS_SP = {
+    'pinheiros': 'Zona Oeste',
+    'butanta': 'Zona Oeste',
+    'lapa': 'Zona Oeste',
+    'perdizes': 'Zona Oeste',
+    'mooca': 'Zona Leste',
+    'tatuape': 'Zona Leste',
+    'bras': 'Zona Leste',
+    'itaquera': 'Zona Leste',
+    'santana': 'Zona Norte',
+    'tucuruvi': 'Zona Norte',
+    'casa verde': 'Zona Norte',
+    'santo amaro': 'Zona Sul',
+    'vila mariana': 'Zona Sul',
+    'jabaquara': 'Zona Sul',
+    'se': 'Centro',
+    'republica': 'Centro',
+    'bela vista': 'Centro'
+  };
+
+  // Fallback local caso o ecopoints.php esteja offline
   var ECOPONTOS = [
     {
       id: 1, nome: 'Ecoponto Pinheiros', zona: 'Zona Oeste', bairro: 'Pinheiros',
@@ -98,7 +129,7 @@
   };
 
   /* ---------------------------------------------------------------------
-     2. UTILITÁRIOS
+2. UTILITÁRIOS
      --------------------------------------------------------------------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -128,8 +159,69 @@
     });
   }
 
+  function normalizeStr(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function normalizeMaterialKey(str) {
+    var s = normalizeStr(str);
+    if (s.indexOf('plastico') !== -1) return 'plasticos';
+    if (s.indexOf('papel') !== -1) return 'papeis';
+    if (s.indexOf('metal') !== -1 || s.indexOf('metais') !== -1) return 'metais';
+    if (s.indexOf('vidro') !== -1) return 'vidros';
+    if (s.indexOf('eletronico') !== -1) return 'eletronicos';
+    return s;
+  }
+
+  function resolveZona(neighborhood) {
+    return ZONAS_SP[normalizeStr(neighborhood)] || neighborhood || 'São Paulo';
+  }
+
+  function getStatusAtendimento(abre, fecha, operatingHours) {
+    var horarioTexto = operatingHours || (abre + ' às ' + fecha);
+    var matches = String(horarioTexto).match(/(\d{1,2})[:h](\d{2})?/g);
+
+    if (matches && matches.length >= 2) {
+      var toMinutes = function (t) {
+        var p = t.replace('h', ':').split(':');
+        return parseInt(p[0], 10) * 60 + parseInt(p[1] || '0', 10);
+      };
+      var now = new Date();
+      var currentMin = now.getHours() * 60 + now.getMinutes();
+      var isOpen = currentMin >= toMinutes(matches[0]) && currentMin <= toMinutes(matches[1]);
+
+      return {
+        isOpen: isOpen,
+        texto: isOpen ? '● Aberto agora' : '● Fechado no momento',
+        horario: horarioTexto
+      };
+    }
+
+    return { isOpen: true, texto: '● Em atendimento', horario: horarioTexto };
+  }
+
+  function mapApiEcopoint(item, index) {
+    var cats = Array.isArray(item.accepted_categories) ? item.accepted_categories : [];
+    return {
+      id: item.id || (index + 1),
+      nome: item.name || 'Ecoponto',
+      zona: resolveZona(item.neighborhood),
+      bairro: item.neighborhood || '',
+      endereco: item.address || '',
+      descricao: 'Posto oficial de coleta seletiva em ' + (item.neighborhood || 'São Paulo') + '.',
+      destaque: cats.map(function (c) { return c.name; }).join(', ') || 'Coleta seletiva',
+      materiais: cats.map(function (c) { return normalizeMaterialKey(c.slug || c.name); }),
+      operatingHours: item.operating_hours || '08:00 às 18:00',
+      selo: 'Ponto Oficial'
+    };
+  }
+
   /* ---------------------------------------------------------------------
-     3. ESTADO (saldo e histórico ficam salvos no navegador)
+3. ESTADO (saldo e histórico ficam salvos no navegador)
      --------------------------------------------------------------------- */
   var state = (function () {
     var saved = storageGet(STORAGE.state);
@@ -142,7 +234,7 @@
   function saveState() { storageSet(STORAGE.state, JSON.stringify(state)); }
 
   /* ---------------------------------------------------------------------
-     4. ENTRADA ESCALONADA DOS CARDS
+4. ENTRADA ESCALONADA DOS CARDS
      --------------------------------------------------------------------- */
   var observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(function (entries) {
@@ -163,7 +255,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     5. RENDERIZAÇÃO
+5. RENDERIZAÇÃO
      --------------------------------------------------------------------- */
   function renderSaldo(animate) {
     $all('[data-saldo]').forEach(function (el) {
@@ -181,12 +273,13 @@
 
   function renderFeatured() {
     var html = ECOPONTOS.slice(0, 4).map(function (e) {
+      var st = getStatusAtendimento(e.abre, e.fecha, e.operatingHours);
       return (
         '<article class="card feature-card reveal">' +
-          '<span class="zone-tag">' + e.zona + '</span>' +
-          '<h3>' + e.nome + '</h3>' +
-          '<p>' + e.endereco + ' • ' + e.destaque + '</p>' +
-          '<p class="open-status">● Aberto hoje até às ' + e.fecha.slice(0, 2) + 'h</p>' +
+          '<span class="zone-tag">' + escapeHTML(e.zona) + '</span>' +
+          '<h3>' + escapeHTML(e.nome) + '</h3>' +
+          '<p>' + escapeHTML(e.endereco) + ' • ' + escapeHTML(e.destaque) + '</p>' +
+          '<p class="open-status">' + st.texto + ' (' + escapeHTML(st.horario) + ')</p>' +
         '</article>'
       );
     }).join('');
@@ -195,17 +288,25 @@
   }
 
   function ecoCard(e) {
-    var tags = e.materiais.map(function (m) { return '<span class="tag">' + MATERIALS[m] + '</span>'; }).join('');
+    var st = getStatusAtendimento(e.abre, e.fecha, e.operatingHours);
+    var tags = e.materiais.map(function (m) {
+      var meta = MATERIAL_META[m] || { label: MATERIALS[m] || m, icon: '♻️', cls: '' };
+      return '<span class="tag ' + meta.cls + '">' + meta.icon + ' ' + escapeHTML(meta.label) + '</span>';
+    }).join('');
+
     return (
-      '<article class="card eco-card reveal" tabindex="0" aria-label="' + e.nome + '">' +
-        '<span class="zone-tag">' + e.zona + '</span>' +
-        '<h3>' + e.nome + '</h3>' +
-        '<p class="eco-address"><span aria-hidden="true">📍</span> ' + e.endereco + ' • ' + e.bairro + '</p>' +
-        '<p class="eco-desc">' + e.descricao + '</p>' +
+      '<article class="card eco-card reveal" tabindex="0" aria-label="' + escapeHTML(e.nome) + '">' +
+        '<div class="eco-card-top">' +
+          '<span class="zone-tag">' + escapeHTML(e.zona) + '</span>' +
+          '<span class="eco-status ' + (st.isOpen ? 'is-open' : 'is-closed') + '">' + st.texto + '</span>' +
+        '</div>' +
+        '<h3>' + escapeHTML(e.nome) + '</h3>' +
+        '<p class="eco-address"><span aria-hidden="true">📍</span> ' + escapeHTML(e.endereco) + (e.bairro && e.bairro !== e.zona ? ' • ' + escapeHTML(e.bairro) : '') + '</p>' +
+        '<p class="eco-desc">' + escapeHTML(e.descricao) + '</p>' +
         '<div class="tags" aria-label="Materiais aceitos">' + tags + '</div>' +
         '<div class="eco-footer">' +
-          '<span>● Aberto • ' + e.abre + ' às ' + e.fecha + '</span>' +
-          '<span class="bonus-tag">' + e.selo + '</span>' +
+          '<span>🕒 ' + escapeHTML(st.horario) + '</span>' +
+          '<span class="bonus-tag">' + escapeHTML(e.selo) + '</span>' +
         '</div>' +
       '</article>'
     );
@@ -281,7 +382,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     6. RESGATE DE RECOMPENSAS
+6. RESGATE DE RECOMPENSAS
      --------------------------------------------------------------------- */
   function voucherCode() {
     var used = state.historico.map(function (h) { return h.voucher; });
@@ -338,7 +439,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     7. NAVEGAÇÃO SPA
+7. NAVEGAÇÃO SPA
      --------------------------------------------------------------------- */
   var SCREENS = ['inicio', 'ecopontos', 'extrato', 'recompensas'];
 
@@ -384,7 +485,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     8. TEMA CLARO / ESCURO
+8. TEMA CLARO / ESCURO
      --------------------------------------------------------------------- */
   function applyTheme(theme) {
     var dark = theme === 'dark';
@@ -407,7 +508,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     9. SPLASH (exatamente 3 segundos)
+9. SPLASH (exatamente 3 segundos)
      --------------------------------------------------------------------- */
   function initSplash(onDone) {
     var splash = $('#splash');
@@ -438,7 +539,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     10. NEWSLETTER (abre após 20 s de navegação)
+10. NEWSLETTER (abre após 20 s de navegação)
      --------------------------------------------------------------------- */
   var lastFocus = null;
 
@@ -478,7 +579,6 @@
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeNewsletter(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeNewsletter(); });
 
-    // Mantém o foco do teclado dentro do modal
     overlay.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Tab') return;
       var items = $all('button, input', overlay);
@@ -524,8 +624,26 @@
   }
 
   /* ---------------------------------------------------------------------
-     11. INICIALIZAÇÃO
+11. INTEGRAÇÃO COM PHP E INICIALIZAÇÃO
      --------------------------------------------------------------------- */
+  function loadEcopointsFromPHP() {
+    fetch(API_ECOPOINTS_URL, { headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (Array.isArray(data) && data.length > 0) {
+          ECOPONTOS = data.map(mapApiEcopoint);
+          renderFeatured();
+          renderEcopontos(currentFilter);
+        }
+      })
+      .catch(function (err) {
+        console.warn('Usando dados locais (ecopoints.php indisponível):', err);
+      });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
     renderSaldo(false);
@@ -533,6 +651,7 @@
     renderEcopontos('todos');
     renderHistorico(false);
     renderRecompensas();
+    loadEcopointsFromPHP();
 
     $all('.pill[data-filter]').forEach(function (pill) {
       pill.addEventListener('click', function () { setFilter(pill.getAttribute('data-filter')); });
