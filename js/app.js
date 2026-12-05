@@ -207,6 +207,7 @@
           '<span>● Aberto • ' + e.abre + ' às ' + e.fecha + '</span>' +
           '<span class="bonus-tag">' + e.selo + '</span>' +
         '</div>' +
+        '<button class="btn btn-primary upload-button" type="button" data-upload="' + e.id + '">Registrar descarte</button>' +
       '</article>'
     );
   }
@@ -340,7 +341,7 @@
   /* ---------------------------------------------------------------------
      7. NAVEGAÇÃO SPA
      --------------------------------------------------------------------- */
-  var SCREENS = ['inicio', 'ecopontos', 'extrato', 'recompensas'];
+  var SCREENS = ['inicio', 'ecopontos', 'extrato', 'recompensas', 'upload'];
 
   function showScreen(name, focus) {
     if (SCREENS.indexOf(name) === -1) name = 'inicio';
@@ -523,29 +524,252 @@
     setTimeout(openNewsletter, NEWSLETTER_MS);
   }
 
-  /* ---------------------------------------------------------------------
-     11. INICIALIZAÇÃO
-     --------------------------------------------------------------------- */
-  document.addEventListener('DOMContentLoaded', function () {
+
+  /* -----------------------------------------
+    TELA DE UPLOAD DE RESÍDUOS
+    ----------------------------------------- */
+
+  var selectedEcopoint = null;
+  var previewURL = null;
+
+  // Limpa a pré-visualização anterior
+
+  function clearUploadPreview() {
+
+      var preview = $('#upload-preview');
+
+      if (previewURL) {
+          URL.revokeObjectURL(previewURL);
+          previewURL = null;
+      }
+
+      preview.removeAttribute('src');
+      preview.hidden = true;
+  }
+
+  // Abre a tela de upload
+
+  function openUpload(id) {
+
+      var ecoponto = ECOPONTOS.find(function (e) {
+          return e.id === id;
+      });
+
+      if (!ecoponto) {
+          return;
+      }
+
+      selectedEcopoint = ecoponto;
+
+      $('#upload-form').reset();
+
+      clearUploadPreview();
+
+      $('#upload-ecopoint-name').value = ecoponto.nome;
+
+      $('#upload-message').textContent = '';
+
+      $('#upload-message').className = 'form-msg';
+
+      history.pushState(null, '', '#upload');
+
+      showScreen('upload', true);
+  }
+
+  // Validação da imagem
+
+  function validatePhoto(file) {
+
+      var allowedTypes = [
+          'image/jpeg',
+          'image/png',
+          'image/webp'
+      ];
+
+      var maxSize = 5 * 1024 * 1024;
+
+      if (!file) {
+          return 'Selecione uma imagem.';
+      }
+
+      if (allowedTypes.indexOf(file.type) === -1) {
+          return 'Formato inválido. Utilize JPG, PNG ou WEBP.';
+      }
+
+      if (file.size > maxSize) {
+          return 'A imagem deve possuir até 5 MB.';
+      }
+
+      return '';
+  }
+
+  // Inicialização da tela de upload
+
+  function initUpload() {
+
+      var form = $('#upload-form');
+
+      var photo = $('#upload-photo');
+
+      var preview = $('#upload-preview');
+
+      var message = $('#upload-message');
+
+      // Identifica o ecoponto selecionado
+
+      $('#ecoGrid').addEventListener('click', function (ev) {
+
+          var button = ev.target.closest('[data-upload]');
+
+          if (!button) {
+              return;
+          }
+
+          var id = Number(button.getAttribute('data-upload'));
+
+          openUpload(id);
+
+      });
+
+      // Exibe a pré-visualização da imagem
+
+      photo.addEventListener('change', function () {
+
+          clearUploadPreview();
+
+          message.textContent = '';
+
+          message.className = 'form-msg';
+
+          var file = photo.files[0];
+
+          if (!file) {
+              return;
+          }
+
+          var error = validatePhoto(file);
+
+          if (error) {
+
+              message.textContent = error;
+
+              message.className = 'form-msg is-error';
+
+              photo.value = '';
+
+              return;
+          }
+
+          previewURL = URL.createObjectURL(file);
+
+          preview.src = previewURL;
+
+          preview.hidden = false;
+
+      });
+
+      // Validação do formulário
+
+      form.addEventListener('submit', function (ev) {
+
+          ev.preventDefault();
+
+          var weight = Number($('#upload-weight').value);
+
+          var file = photo.files[0];
+
+          if (!selectedEcopoint) {
+
+              message.textContent = 'Selecione um ecoponto.';
+
+              message.className = 'form-msg is-error';
+
+              return;
+          }
+
+          if (!Number.isFinite(weight) || weight <= 0) {
+
+              message.textContent = 'Informe uma quantidade válida.';
+
+              message.className = 'form-msg is-error';
+
+              return;
+          }
+
+          var error = validatePhoto(file);
+
+          if (error) {
+
+              message.textContent = error;
+
+              message.className = 'form-msg is-error';
+
+              return;
+          }
+
+          // A conexão com a API será implementada aqui.
+
+          message.textContent =
+              'Dados validados. Envio ao servidor ainda não conectado.';
+
+          message.className = 'form-msg';
+
+      });
+
+  }
+
+
+  
+/* -----------------------------------------
+   11. INICIALIZAÇÃO
+   ----------------------------------------- */
+
+document.addEventListener('DOMContentLoaded', function () {
+
     initTheme();
+
     renderSaldo(false);
+
     renderFeatured();
+
     renderEcopontos('todos');
+
     renderHistorico(false);
+
     renderRecompensas();
 
+    // Inicializa a nova tela
+
+    initUpload();
+
     $all('.pill[data-filter]').forEach(function (pill) {
-      pill.addEventListener('click', function () { setFilter(pill.getAttribute('data-filter')); });
+
+        pill.addEventListener('click', function () {
+
+            setFilter(pill.getAttribute('data-filter'));
+
+        });
+
     });
 
     $('#rewardGrid').addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-reward]');
-      if (btn) redeem(btn.getAttribute('data-reward'));
+
+        var btn = ev.target.closest('[data-reward]');
+
+        if (btn) {
+            redeem(btn.getAttribute('data-reward'));
+        }
+
     });
 
     initSplash(function () {
-      initRouter();
-      initNewsletter();
+
+        initRouter();
+
+        initNewsletter();
+
     });
-  });
+
+});
+
 })();
