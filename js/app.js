@@ -11,6 +11,7 @@
      --------------------------------------------------------------------- */
   var SPLASH_MS = 3000;
   var NEWSLETTER_MS = 20000;
+  const API_URL = 'http://localhost/EcoSP/back-end/ecosp_projetoColaboradores/api'; //endereço temporario, esperando servidor do grupo
   var STORAGE = {
     theme: 'ecosp-theme',
     state: 'ecosp_state',
@@ -532,6 +533,23 @@
   var selectedEcopoint = null;
   var previewURL = null;
 
+  async function consultarAPI(rota, opcoes) {
+
+    const resposta = await fetch(
+        API_URL + rota,
+        opcoes
+    );
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+        throw new Error(
+            resultado.error || 'Erro na requisição.'
+        );
+    }
+
+    return resultado;
+}
   // Limpa a pré-visualização anterior
 
   function clearUploadPreview() {
@@ -546,35 +564,108 @@
       preview.removeAttribute('src');
       preview.hidden = true;
   }
+var ecopontosAPI = [];
 
+async function carregarEcopontos() {
+
+    ecopontosAPI = await consultarAPI('/ecopoints');
+
+    const select = $('#upload-ecopoint-name');
+
+    select.innerHTML =
+        '<option value="">Selecione o ecoponto</option>';
+
+    ecopontosAPI.forEach(function (ecoponto) {
+
+        const option = document.createElement('option');
+
+        option.value = ecoponto.id;
+        option.textContent = ecoponto.name;
+
+        select.appendChild(option);
+
+    });
+}
+function carregarCategorias() {
+
+    const id = Number($('#upload-ecopoint-name').value);
+
+    const ecoponto = ecopontosAPI.find(function (e) {
+        return e.id === id;
+    });
+
+    const select = $('#upload-category');
+
+    select.innerHTML =
+        '<option value="">Selecione o material</option>';
+
+    if (!ecoponto) {
+        return;
+    }
+
+    ecoponto.accepted_categories.forEach(function (categoria) {
+
+        const option = document.createElement('option');
+
+        option.value = categoria.id;
+        option.textContent = categoria.name;
+
+        select.appendChild(option);
+
+    });
+}
   // Abre a tela de upload
 
-  function openUpload(id) {
+  
+async function openUpload(id) {
 
-      var ecoponto = ECOPONTOS.find(function (e) {
-          return e.id === id;
-      });
+    var ecoponto = ECOPONTOS.find(function (e) {
+        return e.id === id;
+    });
 
-      if (!ecoponto) {
-          return;
-      }
+    if (!ecoponto) {
+        return;
+    }
 
-      selectedEcopoint = ecoponto;
+    selectedEcopoint = ecoponto;
 
-      $('#upload-form').reset();
+    $('#upload-form').reset();
 
-      clearUploadPreview();
+    clearUploadPreview();
 
-      $('#upload-ecopoint-name').value = ecoponto.nome;
+    $('#upload-message').textContent = '';
+    $('#upload-message').className = 'form-msg';
 
-      $('#upload-message').textContent = '';
+    try {
 
-      $('#upload-message').className = 'form-msg';
+        await carregarEcopontos();
 
-      history.pushState(null, '', '#upload');
+        var ecopontoReal = ecopontosAPI.find(function (e) {
 
-      showScreen('upload', true);
-  }
+            return e.name.startsWith(ecoponto.nome);
+
+        });
+
+        if (ecopontoReal) {
+
+            $('#upload-ecopoint-name').value =
+                String(ecopontoReal.id);
+
+        }
+
+        carregarCategorias();
+
+    } catch (erro) {
+
+        $('#upload-message').textContent = erro.message;
+        $('#upload-message').className = 'form-msg is-error';
+
+    }
+
+    history.pushState(null, '', '#upload');
+
+    showScreen('upload', true);
+}
 
   // Validação da imagem
 
@@ -614,6 +705,14 @@
       var preview = $('#upload-preview');
 
       var message = $('#upload-message');
+
+      carregarEcopontos().catch(function (erro) {
+      console.error(erro);
+    });
+      $('#upload-ecopoint-name').addEventListener(
+        'change',
+        carregarCategorias
+      );
 
       // Identifica o ecoponto selecionado
 
@@ -714,6 +813,7 @@
 
           message.className = 'form-msg';
 
+          
       });
 
   }
