@@ -614,6 +614,40 @@ function carregarCategorias() {
 
     });
 }
+
+async function criarAgendamento(dados) {
+
+    return await consultarAPI('/schedules', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify(dados)
+
+    });
+
+}
+
+async function enviarFoto(protocolo, foto) {
+
+    const formData = new FormData();
+
+    formData.append('protocol', protocolo);
+
+    formData.append('photo', foto);
+
+    return await consultarAPI('/schedules/upload-photo', {
+
+        method: 'POST',
+
+        body: formData
+
+    });
+
+}
   // Abre a tela de upload
 
   
@@ -746,11 +780,11 @@ async function openUpload(id) {
               return;
           }
 
-          var error = validatePhoto(file);
+          var erro = validatePhoto(file);
 
-          if (error) {
+          if (erro) {
 
-              message.textContent = error;
+              message.textContent = erro;
 
               message.className = 'form-msg is-error';
 
@@ -769,52 +803,128 @@ async function openUpload(id) {
 
       // Validação do formulário
 
-      form.addEventListener('submit', function (ev) {
+      
+// Envio do formulário ao back-end
 
-          ev.preventDefault();
+let protocoloPendente = null;
+let dadosPendentes = null;
 
-          var weight = Number($('#upload-weight').value);
+form.addEventListener('submit', async function (ev) {
 
-          var file = photo.files[0];
+    ev.preventDefault();
 
-          if (!selectedEcopoint) {
+    const file = photo.files[0];
+    const erro = validatePhoto(file);
 
-              message.textContent = 'Selecione um ecoponto.';
+    if (erro) {
+        message.textContent = erro;
+        message.className = 'form-msg is-error';
+        return;
+    }
 
-              message.className = 'form-msg is-error';
+    // Dados do formulário
 
-              return;
-          }
+    const dados = {
 
-          if (!Number.isFinite(weight) || weight <= 0) {
+        citizen_name: $('#upload-name').value.trim(),
 
-              message.textContent = 'Informe uma quantidade válida.';
+        citizen_email: $('#upload-email').value.trim(),
 
-              message.className = 'form-msg is-error';
+        ecopoint_id: Number($('#upload-ecopoint-name').value),
 
-              return;
-          }
+        category_id: Number($('#upload-category').value),
 
-          var error = validatePhoto(file);
+        weight_kg: Number($('#upload-weight').value),
 
-          if (error) {
+        scheduled_date: $('#upload-date').value
 
-              message.textContent = error;
+    };
 
-              message.className = 'form-msg is-error';
+    const button = form.querySelector('[type="submit"]');
 
-              return;
-          }
+    button.disabled = true;
+    button.textContent = 'Enviando...';
 
-          // A conexão com a API será implementada aqui.
+    message.className = 'form-msg';
 
-          message.textContent =
-              'Dados validados. Envio ao servidor ainda não conectado.';
+    try {
 
-          message.className = 'form-msg';
+        // 1. Criar o agendamento
 
-          
-      });
+        if (!protocoloPendente) {
+
+            message.textContent = 'Criando agendamento...';
+
+            const agendamento = await criarAgendamento(dados);
+
+            console.log('Agendamento:', agendamento);
+
+            if (!agendamento.protocol) {
+                throw new Error('Protocolo não recebido.');
+            }
+
+            protocoloPendente = agendamento.protocol;
+            dadosPendentes = JSON.stringify(dados);
+
+        } else if (dadosPendentes !== JSON.stringify(dados)) {
+
+            throw new Error(
+                'Mantenha os dados do agendamento anterior.'
+            );
+
+        }
+
+        // 2. Enviar a foto
+
+        message.textContent = 'Enviando foto...';
+
+        const resultado = await enviarFoto(
+            protocoloPendente,
+            file
+        );
+
+        console.log('Upload:', resultado);
+
+        // 3. Confirmar o envio
+
+        message.textContent =
+            'Descarte registrado com sucesso! Protocolo: ' +
+            protocoloPendente;
+
+        message.className = 'form-msg is-success';
+
+        protocoloPendente = null;
+        dadosPendentes = null;
+
+        form.reset();
+
+        clearUploadPreview();
+
+        carregarCategorias();
+
+    } catch (erro) {
+
+        message.textContent = erro.message;
+
+        if (protocoloPendente) {
+            message.textContent +=
+                ' Protocolo: ' + protocoloPendente +
+                '. Tente enviar a foto novamente.';
+        }
+
+        message.className = 'form-msg is-error';
+
+        console.error(erro);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Confirmar descarte';
+
+    }
+
+});
+
 
   }
 
