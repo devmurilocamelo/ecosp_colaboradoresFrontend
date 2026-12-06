@@ -334,17 +334,48 @@
     reveal($('#featuredGrid'));
   }
 
+var MATERIAL_META = {
+    plasticos:   { label: 'Plásticos',   icon: '🧴', cls: 'tag-plasticos' },
+    papeis:      { label: 'Papéis',      icon: '📦', cls: 'tag-papeis' },
+    metais:      { label: 'Metais',      icon: '🥫', cls: 'tag-metais' },
+    vidros:      { label: 'Vidros',      icon: '🍾', cls: 'tag-vidros' },
+    eletronicos: { label: 'Eletrônicos', icon: '💻', cls: 'tag-eletronicos' }
+  };
+
+  function getStatusAtendimento(abre, fecha) {
+    var now = new Date();
+    var minAtual = now.getHours() * 60 + now.getMinutes();
+    var pAbre = abre.split(':');
+    var pFecha = fecha.split(':');
+    var minAbre = parseInt(pAbre[0], 10) * 60 + parseInt(pAbre[1], 10);
+    var minFecha = parseInt(pFecha[0], 10) * 60 + parseInt(pFecha[1], 10);
+    var aberto = minAtual >= minAbre && minAtual < minFecha;
+
+    return {
+      aberto: aberto,
+      texto: aberto ? '● Aberto agora' : '● Fechado no momento'
+    };
+  }
+
   function ecoCard(e) {
-    var tags = e.materiais.map(function (m) { return '<span class="tag">' + MATERIALS[m] + '</span>'; }).join('');
+    var status = getStatusAtendimento(e.abre, e.fecha);
+    var tags = e.materiais.map(function (m) {
+      var meta = MATERIAL_META[m] || { label: MATERIALS[m], icon: '♻️', cls: '' };
+      return '<span class="tag ' + meta.cls + '">' + meta.icon + ' ' + meta.label + '</span>';
+    }).join('');
+
     return (
       '<article class="card eco-card reveal" tabindex="0" aria-label="' + e.nome + '">' +
-        '<span class="zone-tag">' + e.zona + '</span>' +
+        '<div class="eco-card-top">' +
+          '<span class="zone-tag">' + e.zona + '</span>' +
+          '<span class="eco-status ' + (status.aberto ? 'is-open' : 'is-closed') + '">' + status.texto + '</span>' +
+        '</div>' +
         '<h3>' + e.nome + '</h3>' +
         '<p class="eco-address"><span aria-hidden="true">📍</span> ' + e.endereco + ' • ' + e.bairro + '</p>' +
         '<p class="eco-desc">' + e.descricao + '</p>' +
         '<div class="tags" aria-label="Materiais aceitos">' + tags + '</div>' +
         '<div class="eco-footer">' +
-          '<span>● Aberto • ' + e.abre + ' às ' + e.fecha + '</span>' +
+          '<span>🕒 ' + e.abre + ' às ' + e.fecha + '</span>' +
           '<span class="bonus-tag">' + e.selo + '</span>' +
         '</div>' +
       '</article>'

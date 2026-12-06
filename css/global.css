@@ -551,6 +551,48 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 .zone-tag { align-self: flex-start; }
 
+.eco-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Status de atendimento (Aberto / Fechado) */
+.eco-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.eco-status.is-open {
+  background: var(--success-soft);
+  color: var(--detail-ink);
+  border: 1px solid var(--success-border);
+}
+.eco-status.is-closed {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+/* Badges coloridos por material */
+.tag-plasticos   { background: #FEE2E2; color: #B91C1C; } /* Vermelho */
+.tag-papeis      { background: #DBEAFE; color: #1D4ED8; } /* Azul */
+.tag-metais      { background: #FEF3C7; color: #B45309; } /* Amarelo */
+.tag-vidros      { background: #DCFCE7; color: #15803D; } /* Verde */
+.tag-eletronicos { background: #F3E8FF; color: #7E22CE; } /* Roxo */
+
+[data-theme="dark"] .tag-plasticos   { background: rgba(239, 68, 68, 0.2);  color: #FCA5A5; }
+[data-theme="dark"] .tag-papeis      { background: rgba(59, 130, 246, 0.2); color: #93C5FD; }
+[data-theme="dark"] .tag-metais      { background: rgba(245, 158, 11, 0.2); color: #FCD34D; }
+[data-theme="dark"] .tag-vidros      { background: rgba(34, 197, 94, 0.2);  color: #86EFAC; }
+[data-theme="dark"] .tag-eletronicos { background: rgba(168, 85, 247, 0.2); color: #D8B4FE; }
+
 .eco-footer {
   display: flex;
   align-items: center;
