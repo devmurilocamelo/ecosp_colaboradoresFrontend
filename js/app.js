@@ -2,6 +2,11 @@
    EcoSP Experience · Totem & App — Módulo E
    app.js — dados, navegação SPA, splash, filtros, extrato, resgate,
    tema claro/escuro e newsletter.
+
+   EXTRATO: os descartes vêm da API (Módulo C):
+   GET {API_BASE}/schedules/citizen/{email}
+   Os resgates ficam no navegador (state.historico) e o saldo é
+   sempre: pontos ganhos (API) - pontos gastos em resgates.
    ========================================================================= */
 (function () {
   'use strict';
@@ -13,10 +18,26 @@
   var NEWSLETTER_MS = 20000;
   var STORAGE = {
     theme: 'ecosp-theme',
-    state: 'ecosp_state',
+    state: 'ecosp_state_v2',
     newsletter: 'ecosp_newsletter',
     newsletterDone: 'ecosp_newsletter_inscrito'
   };
+
+  // --- Integração com a API (AJUSTE AQUI) ---
+  // Teste local (arquivo teste.php do backend). Na prova: '/XXX_modulo_c/api'
+  var API_BASE = '/ecosp_colaboradoresFrontend/api-local/index.php'; // teste local. Na prova: '/XXX_modulo_c/api'
+  var CITIZEN_EMAIL = 'carlos@email.com';
+
+  // --- Regras do Extrato ---
+  var META_MENSAL_KG = 10;
+  var NIVEIS = [
+    { nome: 'Bronze', min: 0 },
+    { nome: 'Prata', min: 100 },
+    { nome: 'Ouro', min: 300 },
+    { nome: 'Diamante', min: 600 }
+  ];
+  // Impacto por kg reciclado (estimativas didáticas)
+  var FATORES = { co2: 1.8, agua: 25, energia: 4, arvores: 0.05 };
 
   var MATERIALS = {
     plasticos: 'Plásticos',
@@ -86,15 +107,10 @@
     { id: 'ecobag', categoria: 'Acessórios', icone: '🛍️', titulo: 'Ecobag 100% Algodão Reciclado', curto: 'Ecobag Algodão Reciclado', descricao: 'Sacola ecológica resistente estampada com arte exclusiva da campanha EcoSP Recicla.', custo: 80, estoque: 'Disponível' }
   ];
 
+  // historico = SOMENTE resgates (saídas). Os descartes vêm da API.
   var ESTADO_INICIAL = {
-    saldo: 1250,
-    historico: [
-      { data: '2026-10-04', ecoponto: 'Ecoponto Pinheiros', icone: '🧴', material: 'Plásticos e Garrafas PET', peso: 4.0, pontos: 60, status: 'Concluído' },
-      { data: '2026-09-28', ecoponto: 'Ecoponto Mooca', icone: '🥫', material: 'Sucata de Alumínio e Metais', peso: 2.5, pontos: 50, status: 'Concluído' },
-      { data: '2026-09-15', ecoponto: 'Ecoponto Santana', icone: '📦', material: 'Papelão e Caixas', peso: 8.0, pontos: 80, status: 'Concluído' },
-      { data: '2026-09-02', ecoponto: 'Ecoponto Santo Amaro', icone: '🔋', material: 'Eletrônicos & Baterias', peso: 1.2, pontos: 36, status: 'Concluído' },
-      { data: '2026-08-18', ecoponto: 'Ecoponto Pinheiros', icone: '🍾', material: 'Vidros e Garrafas', peso: 13.0, pontos: 65, status: 'Concluído' }
-    ]
+    saldo: 0,
+    historico: []
   };
 
   /* ---------------------------------------------------------------------
@@ -129,7 +145,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     3. ESTADO (saldo e histórico ficam salvos no navegador)
+     3. ESTADO (saldo e resgates ficam salvos no navegador)
      --------------------------------------------------------------------- */
   var state = (function () {
     var saved = storageGet(STORAGE.state);
@@ -138,8 +154,132 @@
     }
     return JSON.parse(JSON.stringify(ESTADO_INICIAL));
   })();
+  if (!Array.isArray(state.historico)) state.historico = [];
+  if (typeof state.saldo !== 'number') state.saldo = 0;
 
   function saveState() { storageSet(STORAGE.state, JSON.stringify(state)); }
+
+  /* ---------------------------------------------------------------------
+     3b. DESCARTES VINDOS DA API (GET /schedules/citizen/{email})
+     --------------------------------------------------------------------- */
+  var descartes = [];
+
+  var STATUS_LABEL = { Concluido: 'Concluído', Pendente: 'Pendente', Cancelado: 'Cancelado' };
+  var ICONES = { plasticos: '🧴', papeis: '📦', metais: '🥫', vidros: '🍾', eletronicos: '🔋' };
+
+  // 'Plásticos e Garrafas PET' -> 'plasticos' (o histórico da API não traz o slug)
+  function slugCategoria(nome) {
+    var n = String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    var chaves = ['plast', 'papel', 'meta', 'vidro', 'eletr'];
+    var slugs = ['plasticos', 'papeis', 'metais', 'vidros', 'eletronicos'];
+    for (var i = 0; i < chaves.length; i++) {
+      if (n.indexOf(chaves[i]) === 0) return slugs[i];
+    }
+    return null;
+  }
+
+  // Converte uma linha da API para o formato que o renderHistorico usa
+  function fromApi(i) {
+    return {
+      data: i.scheduled_date,
+      ecoponto: i.ecopoint_name,
+      icone: ICONES[slugCategoria(i.category_name)] || '♻️',
+      material: i.category_name,
+      peso: Number(i.weight_kg),
+      pontos: Number(i.ecopoints_earned),
+      status: STATUS_LABEL[i.status] || i.status
+    };
+  }
+
+  function mostrarAvisoExtrato(texto) {
+    var aviso = $('#extratoAviso');
+    if (!aviso) return;
+    aviso.textContent = texto;
+    aviso.hidden = !texto;
+  }
+
+  function carregarDescartes() {
+    var url = API_BASE + '/schedules/citizen/' + encodeURIComponent(CITIZEN_EMAIL);
+    return fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (resp) {
+        if (resp.status === 404) return { history: [] };   // sem histórico não é erro
+        if (!resp.ok) throw new Error('API respondeu ' + resp.status);
+        return resp.json();
+      })
+      .then(function (dados) {
+        descartes = (dados.history || []).map(fromApi);
+        mostrarAvisoExtrato('');
+      })
+      .catch(function (err) {
+        console.error('Extrato: falha ao buscar a API.', err);
+        descartes = [];
+        mostrarAvisoExtrato('Não foi possível carregar seus descartes agora. Verifique se a API está no ar.');
+      });
+  }
+
+  // Descartes cancelados não contam em pontos, meta nem impacto
+  function ativos() {
+    return descartes.filter(function (h) { return h.status !== 'Cancelado'; });
+  }
+  function totalGanho() {
+    return ativos().reduce(function (s, h) { return s + h.pontos; }, 0);
+  }
+  function totalGasto() {
+    return state.historico.reduce(function (s, h) { return h.pontos < 0 ? s - h.pontos : s; }, 0);
+  }
+  function recalcSaldo() {
+    state.saldo = totalGanho() - totalGasto();
+  }
+
+  function renderResumoExtrato() {
+    var lista = ativos();
+    var ganho = totalGanho();
+    var peso = lista.reduce(function (s, h) { return s + h.peso; }, 0);
+
+    // Nível (pelo total ganho: resgatar não rebaixa)
+    var atual = NIVEIS[0];
+    var proximo = null;
+    NIVEIS.forEach(function (n, i) {
+      if (ganho >= n.min) { atual = n; proximo = NIVEIS[i + 1] || null; }
+    });
+    $('#extratoNivel').textContent = 'Cidadão Sustentável • Nível ' + atual.nome;
+    $('#extratoProximo').textContent = proximo
+      ? 'Continue assim para atingir o Nível ' + proximo.nome + '!'
+      : 'Você alcançou o nível máximo!';
+
+    // Meta: mês mais recente que tem descarte (o seed é de outubro)
+    var meses = lista.map(function (h) { return h.data.slice(0, 7); }).sort();
+    var ref = meses.length ? meses[meses.length - 1] : '';
+    var pesoMes = lista
+      .filter(function (h) { return h.data.slice(0, 7) === ref; })
+      .reduce(function (s, h) { return s + h.peso; }, 0);
+    var pct = Math.min(100, Math.round(pesoMes / META_MENSAL_KG * 100));
+
+    $('#extratoKgMes').textContent = formatKg(pesoMes);
+    $('#extratoMetaTexto').textContent = pesoMes.toFixed(1) + ' / ' + META_MENSAL_KG + ' kg';
+    $('#extratoMetaBarra').setAttribute('aria-valuenow', String(pct));
+    $('#extratoMetaPreenchimento').style.width = pct + '%';
+
+    // Impacto ambiental
+    var impacto = {
+      co2: (peso * FATORES.co2).toFixed(1) + ' kg',
+      agua: Math.round(peso * FATORES.agua) + ' L',
+      energia: (peso * FATORES.energia).toFixed(1) + ' kWh',
+      arvores: (peso * FATORES.arvores).toFixed(1)
+    };
+    Object.keys(impacto).forEach(function (k) {
+      var el = $('[data-impact="' + k + '"]');
+      if (el) el.textContent = impacto[k];
+    });
+  }
+
+  function atualizarExtrato() {
+    recalcSaldo();
+    saveState();
+    renderSaldo(false);
+    renderResumoExtrato();
+    renderHistorico(false);
+  }
 
   /* ---------------------------------------------------------------------
      4. ENTRADA ESCALONADA DOS CARDS
@@ -244,8 +384,15 @@
     }, 180);
   }
 
+  // Resgates (saídas) + descartes da API, do mais recente ao mais antigo
+  function listaHistorico() {
+    return state.historico.concat(descartes).sort(function (a, b) {
+      return b.data.localeCompare(a.data);
+    });
+  }
+
   function renderHistorico(highlightFirst) {
-    var rows = state.historico.map(function (h, i) {
+    var rows = listaHistorico().map(function (h, i) {
       var saida = h.pontos < 0;
       return (
         '<tr' + (highlightFirst && i === 0 ? ' class="is-new"' : '') + '>' +
@@ -254,7 +401,7 @@
           '<td data-label="Material"><span><span aria-hidden="true">' + h.icone + '</span> ' + escapeHTML(h.material) + '</span></td>' +
           '<td data-label="Peso (kg)">' + (h.peso ? formatKg(h.peso) : '—') + '</td>' +
           '<td data-label="Pontos" class="' + (saida ? 'pts-minus' : 'pts-plus') + '">' + (saida ? '−' + formatPts(-h.pontos) : '+' + formatPts(h.pontos)) + ' pts</td>' +
-          '<td data-label="Status"><span class="status' + (saida ? ' status-redeem' : '') + '">' + h.status + '</span></td>' +
+          '<td data-label="Status"><span class="status' + (saida ? ' status-redeem' : '') + '">' + escapeHTML(h.status) + '</span></td>' +
         '</tr>'
       );
     }).join('');
@@ -304,6 +451,8 @@
     var r = RECOMPENSAS.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
 
+    recalcSaldo(); // garante o saldo atual (ganhos da API - resgates)
+
     if (state.saldo < r.custo) {
       var faltam = r.custo - state.saldo;
       showAlert('error',
@@ -315,7 +464,6 @@
     }
 
     var code = voucherCode();
-    state.saldo -= r.custo;
     state.historico.unshift({
       data: todayISO(),
       ecoponto: 'Catálogo de Recompensas',
@@ -326,6 +474,7 @@
       status: 'Resgatado',
       voucher: code
     });
+    recalcSaldo();
     saveState();
 
     renderSaldo(true);
@@ -533,6 +682,9 @@
     renderEcopontos('todos');
     renderHistorico(false);
     renderRecompensas();
+
+    // Busca os descartes na API e atualiza saldo, nível, meta, impacto e tabela
+    carregarDescartes().then(atualizarExtrato);
 
     $all('.pill[data-filter]').forEach(function (pill) {
       pill.addEventListener('click', function () { setFilter(pill.getAttribute('data-filter')); });
