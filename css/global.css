@@ -1,20 +1,11 @@
-/* =========================================================================
-   EcoSP Experience · Totem & App — Módulo E
-   global.css — único arquivo de estilos do projeto
-   Paleta oficial: #1C3144 · #1B9AAA · #5A64C4 · #EDF5FC · #147A87 (+ #FFFFFF)
-   ========================================================================= */
-
-/* ---------- 1. Design tokens (tema claro) ---------- */
 :root {
-  /* Paleta EcoSP */
-  --navy: #1C3144;        /* Azul-marinho · títulos e cabeçalho */
-  --petrol: #57dbec;      /* Azul-petróleo · ações e destaques */
-  --violet: #5a64c4;      /* Azul-violeta · pontos e recompensas */
-  --ice: #EDF5FC;         /* Branco azulado · fundo da página */
-  --turquoise: #1B9AAA;   /* Azul-petróleo · ícones e detalhes */
-  --white: #FFFFFF;       /* Cards e superfícies */
+  --navy: #1C3144;
+  --petrol: #57dbec;
+  --violet: #5a64c4;
+  --ice: #EDF5FC;
+  --turquoise: #1B9AAA;
+  --white: #FFFFFF;
 
-  /* Papéis de cor */
   --bg: var(--ice);
   --surface: var(--white);
   --surface-soft: #F4F8FC;
@@ -23,7 +14,7 @@
   --text: var(--navy);
   --muted: #4E6275;
 
-  --primary: #1b4daa;          /* Azul-petróleo da paleta oficial */
+  --primary: #1b4daa;
   --primary-hover: #5A64C4;
   --on-primary: #FFFFFF;
   --highlight: var(--petrol);
@@ -51,7 +42,6 @@
   --shadow-hover: 0 14px 30px rgba(28, 49, 68, 0.12);
   --shadow-modal: 0 24px 60px rgba(28, 49, 68, 0.28);
 
-  /* Tipografia, espaços e formas */
   --font: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
   --radius-sm: 8px;
   --radius: 12px;
@@ -66,7 +56,6 @@
   --base: 0.35s;
 }
 
-/* ---------- 2. Tema escuro ---------- */
 [data-theme="dark"] {
   --bg: #0F1B27;
   --surface: #16263A;
@@ -106,7 +95,6 @@
   color-scheme: dark;
 }
 
-/* ---------- 3. Reset e base ---------- */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -138,7 +126,6 @@ table { border-collapse: collapse; width: 100%; }
 
 h1, h2, h3 { line-height: 1.2; color: var(--text); }
 
-/* Transição suave de cor em todos os componentes ao trocar o tema */
 .site-header, .card, .hero-card, .eco-card, .reward-card, .impact-card,
 .pill, .btn, .theme-toggle, .bottom-nav, .balance-chip, .alert, .history-table th,
 .history-table td, .level-badge, .zone-tag, .tag, .modal {
@@ -150,7 +137,6 @@ h1, h2, h3 { line-height: 1.2; color: var(--text); }
     transform var(--base) var(--ease);
 }
 
-/* ---------- 4. Acessibilidade ---------- */
 :focus { outline: none; }
 :focus-visible {
   outline: 3px solid var(--points);
@@ -181,7 +167,6 @@ h1, h2, h3 { line-height: 1.2; color: var(--text); }
 
 .muted { color: var(--muted); }
 
-/* ---------- 5. Layout ---------- */
 .container {
   width: 100%;
   max-width: calc(var(--container) + 48px);
@@ -199,7 +184,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- 6. Cabeçalho ---------- */
 .site-header {
   position: sticky;
   top: 0;
@@ -258,7 +242,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 .theme-toggle:hover { transform: rotate(-12deg) scale(1.06); box-shadow: var(--shadow-card); }
 
-/* ---------- 7. Botões e links ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -295,7 +278,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- 8. Cards base ---------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -320,7 +302,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   color: var(--muted);
 }
 
-/* Entrada escalonada dos cards */
 .reveal { opacity: 0; transform: translateY(16px); }
 .reveal.is-visible {
   opacity: 1;
@@ -329,7 +310,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   transition-delay: calc(var(--i, 0) * 70ms), calc(var(--i, 0) * 70ms), 0s, 0s;
 }
 
-/* ---------- 9. Tela Início ---------- */
 .home-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
@@ -465,7 +445,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   color: var(--muted);
 }
 
-/* ---------- 10. Cabeçalho de página ---------- */
 .page-head { margin-bottom: 28px; }
 .page-head h1 {
   display: flex;
@@ -484,7 +463,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   gap: 24px;
 }
 
-/* ---------- 11. Tela Ecopontos ---------- */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -558,7 +536,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   gap: 8px;
 }
 
-/* Status de atendimento (Aberto / Fechado) */
 .eco-status {
   display: inline-flex;
   align-items: center;
@@ -580,12 +557,11 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   border: 1px solid var(--danger-border);
 }
 
-/* Badges coloridos por material */
-.tag-plasticos   { background: #FEE2E2; color: #B91C1C; } /* Vermelho */
-.tag-papeis      { background: #DBEAFE; color: #1D4ED8; } /* Azul */
-.tag-metais      { background: #FEF3C7; color: #B45309; } /* Amarelo */
-.tag-vidros      { background: #DCFCE7; color: #15803D; } /* Verde */
-.tag-eletronicos { background: #F3E8FF; color: #7E22CE; } /* Roxo */
+.tag-plasticos   { background: #FEE2E2; color: #B91C1C; }
+.tag-papeis      { background: #DBEAFE; color: #1D4ED8; }
+.tag-metais      { background: #FEF3C7; color: #B45309; }
+.tag-vidros      { background: #DCFCE7; color: #15803D; }
+.tag-eletronicos { background: #F3E8FF; color: #7E22CE; }
 
 [data-theme="dark"] .tag-plasticos   { background: rgba(239, 68, 68, 0.2);  color: #FCA5A5; }
 [data-theme="dark"] .tag-papeis      { background: rgba(59, 130, 246, 0.2); color: #93C5FD; }
@@ -613,7 +589,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   white-space: nowrap;
 }
 
-/* Hover/foco: elevação, sombra e borda (cards de ecopontos e recompensas) */
 .eco-card:hover,
 .eco-card:focus-within,
 .reward-card:hover,
@@ -635,7 +610,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 
 .feature-card .open-status.is-closed { color: var(--muted); }
 
-/* Identificação do cidadão (Extrato) */
 .citizen-form {
   display: flex;
   flex-direction: column;
@@ -671,12 +645,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   .citizen-form-row { flex-direction: column; }
 }
 
-
-
-/* =========================================
-   TELA DE UPLOAD DE RESÍDUOS
-   ========================================= */
-
 .upload-container {
     max-width: 650px;
     margin: 0 auto;
@@ -698,8 +666,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
     color: var(--text);
 }
 
-/* Organização dos campos */
-
 .upload-group {
     display: flex;
     flex-direction: column;
@@ -711,8 +677,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
     font-weight: 700;
     color: var(--text);
 }
-
-/* Campos de texto, número, data e seleção */
 
 .upload-group input,
 .upload-group select {
@@ -735,8 +699,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
     color: var(--muted);
     background-color: var(--surface-soft);
 }
-
-/* Área de seleção da imagem */
 
 .upload-area {
     min-height: 180px;
@@ -772,8 +734,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
     padding: 10px;
 }
 
-/* Pré-visualização da imagem */
-
 .upload-preview {
     width: 100%;
     max-height: 300px;
@@ -786,23 +746,15 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
     display: none;
 }
 
-/* Botão de descarte nos ecopontos */
-
 .eco-card .upload-button {
     width: 100%;
     margin-top: 10px;
 }
 
-/* Botão desabilitado durante o envio */
-
 .upload-form button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-/* =========================================
-   RESPONSIVIDADE DA TELA DE UPLOAD
-   ========================================= */
 
 @media (max-width: 600px) {
 
@@ -824,9 +776,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 
 }
 
-
-
-/* ---------- 12. Tela Extrato ---------- */
 .extrato-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
@@ -880,7 +829,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 .status-redeem { background: var(--points-soft); color: var(--points); }
 
-/* ---------- 13. Tela Recompensas ---------- */
 .balance-chip {
   flex-shrink: 0;
   padding: 14px 20px;
@@ -963,7 +911,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 .reward-stock { font-size: 12px; font-weight: 600; color: var(--muted); }
 .reward-card .btn { margin-top: 6px; }
 
-/* ---------- 14. Splash ---------- */
 .splash {
   position: fixed;
   inset: 0;
@@ -1007,7 +954,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 .splash-progress .progress-bar { background: linear-gradient(90deg, #1B9AAA, #5A64C4); }
 .splash-percent { font-size: 13px; font-weight: 800; color: #64C6D2; font-variant-numeric: tabular-nums; }
 
-/* ---------- 15. Modal da newsletter ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1073,10 +1019,8 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- 16. Navegação inferior (mobile) ---------- */
 .bottom-nav { display: none; }
 
-/* ---------- 17. Responsivo ---------- */
 @media (max-width: 1024px) {
   .home-grid { grid-template-columns: 1fr; }
   .eco-grid,
@@ -1110,7 +1054,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 
   .newsletter-form { flex-direction: column; }
 
-  /* Tabela vira lista empilhada: sem rolagem horizontal */
   .history-table thead { display: none; }
   .history-table,
   .history-table tbody,
@@ -1165,7 +1108,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   .bottom-link span { font-size: 20px; line-height: 1.1; transition: transform var(--fast) var(--ease); }
   .bottom-link.is-active { color: var(--primary); }
   .bottom-link.is-active span { transform: translateY(-2px) scale(1.1); }
-  /* Tela de upload de resíduos */
 
   .upload-container { width: 100%; }
   .upload-form { padding: 18px; }
@@ -1177,7 +1119,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   .home-side .impact-grid-3 { gap: 8px; }
   .impact-card { padding: 16px 6px 12px; }
   .hero-actions .btn { padding: 0 16px; }
-  /* Tela de upload de resíduos */
   .upload-form { padding: 14px; gap: 16px; }
 
 .upload-group input,
@@ -1187,7 +1128,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 }
 
-/* ---------- 18. Movimento reduzido ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

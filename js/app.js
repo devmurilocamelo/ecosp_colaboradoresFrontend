@@ -1,23 +1,6 @@
-/* =========================================================================
-   EcoSP Experience · Totem & App — Módulo E
-   app.js — navegação SPA, splash, ecopontos, descarte com foto, extrato,
-   resgate, tema claro/escuro e newsletter.
-
-   Dados vindos da API do Módulo C (API_BASE):
-     GET  /categories                   pills de filtro e materiais
-     GET  /ecopoints?category_id=       cards e filtro por material
-     POST /schedules                    agendamento do descarte
-     POST /schedules/upload-photo       foto do resíduo
-     GET  /schedules/citizen/{email}    extrato do cidadão
-   Os resgates de recompensas ficam no navegador (localStorage).
-   ========================================================================= */
 (function () {
   'use strict';
 
-  /* ---------------------------------------------------------------------
-     1. CONFIGURAÇÃO E DADOS FIXOS
-     --------------------------------------------------------------------- */
-  // Na prova, troque pelo endereço do servidor: 'http://IP/XXX_modulo_c/api'
   var API_BASE = 'https://ecosp-projetocolaboradores.onrender.com/api';
 
   var SPLASH_MS = 3000;
@@ -38,7 +21,6 @@
     { nome: 'Ouro', min: 300 },
     { nome: 'Diamante', min: 600 }
   ];
-  // Impacto por kg reciclado (estimativas didáticas)
   var FATORES = { co2: 1.8, agua: 25, energia: 4, arvores: 0.05 };
 
   var MATERIAL_META = {
@@ -72,9 +54,6 @@
     { id: 'ecobag', categoria: 'Acessórios', icone: '🛍️', titulo: 'Ecobag 100% Algodão Reciclado', curto: 'Ecobag Algodão Reciclado', descricao: 'Sacola ecológica resistente estampada com arte exclusiva da campanha EcoSP Recicla.', custo: 80, estoque: 'Disponível' }
   ];
 
-  /* ---------------------------------------------------------------------
-     2. UTILITÁRIOS
-     --------------------------------------------------------------------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -82,7 +61,7 @@
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
   function storageSet(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* navegação privada */ }
+    try { localStorage.setItem(key, value); } catch (e) {}
   }
 
   function formatPts(n) { return n.toLocaleString('pt-BR'); }
@@ -109,9 +88,6 @@
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
-  /* ---------------------------------------------------------------------
-     3. COMUNICAÇÃO COM A API
-     --------------------------------------------------------------------- */
   function mensagemErro(dados, status) {
     if (dados && dados.details && typeof dados.details === 'object') {
       var partes = Object.keys(dados.details).map(function (campo) {
@@ -145,13 +121,10 @@
       });
   }
 
-  /* ---------------------------------------------------------------------
-     4. ESTADO (cidadão e resgates ficam salvos no navegador)
-     --------------------------------------------------------------------- */
   var state = (function () {
     var saved = storageGet(STORAGE.state);
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* usa o inicial */ }
+      try { return JSON.parse(saved); } catch (e) {}
     }
     return { saldo: 0, resgates: [] };
   })();
@@ -173,9 +146,6 @@
   var ecopontos = [];
   var descartes = [];
 
-  /* ---------------------------------------------------------------------
-     5. CATEGORIAS E ECOPONTOS
-     --------------------------------------------------------------------- */
   function metaMaterial(cat) {
     return MATERIAL_META[cat.slug] || {
       label: cat.name,
@@ -184,7 +154,6 @@
     };
   }
 
-  // '08:00 - 18:00' ou 'Segunda a Sábado, das 08h às 17h' -> { abre, fecha }
   function lerHorario(texto) {
     var horas = String(texto || '').match(/\d{1,2}(?::\d{2}|h\d{0,2})/g);
     if (!horas || horas.length < 2) return null;
@@ -246,9 +215,6 @@
     };
   }
 
-  /* ---------------------------------------------------------------------
-     6. ENTRADA ESCALONADA DOS CARDS
-     --------------------------------------------------------------------- */
   var observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -267,9 +233,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     7. RENDERIZAÇÃO
-     --------------------------------------------------------------------- */
   function renderSaldo(animate) {
     $all('[data-saldo]').forEach(function (el) {
       el.textContent = formatPts(state.saldo);
@@ -439,9 +402,6 @@
       });
   }
 
-  /* ---------------------------------------------------------------------
-     8. EXTRATO (GET /schedules/citizen/{email})
-     --------------------------------------------------------------------- */
   function fromApi(i) {
     var cat = categorias.filter(function (c) { return c.id === i.category_id; })[0];
     return {
@@ -495,7 +455,6 @@
     return state.resgates.filter(function (r) { return r.email === cidadao.email; });
   }
 
-  // Descartes cancelados não contam em pontos, meta nem impacto
   function ativos() {
     return descartes.filter(function (h) { return h.status !== 'Cancelado'; });
   }
@@ -514,7 +473,6 @@
     var ganho = totalGanho();
     var peso = lista.reduce(function (s, h) { return s + h.peso; }, 0);
 
-    // Nível pelo total ganho: resgatar não rebaixa
     var atual = NIVEIS[0];
     var proximo = null;
     NIVEIS.forEach(function (n, i) {
@@ -530,7 +488,6 @@
       ? 'Faltam ' + formatPts(proximo.min - ganho) + ' pontos para subir ao Nível ' + proximo.nome + '!'
       : 'Você alcançou o nível máximo!';
 
-    // Meta: mês mais recente que tem descarte
     var meses = lista.map(function (h) { return h.data.slice(0, 7); }).sort();
     var ref = meses.length ? meses[meses.length - 1] : '';
     var pesoMes = lista
@@ -566,7 +523,6 @@
     });
   }
 
-  // Resgates + descartes da API, do mais recente ao mais antigo
   function listaHistorico() {
     return resgatesDoCidadao().concat(descartes).sort(function (a, b) {
       return b.data.localeCompare(a.data);
@@ -663,9 +619,6 @@
     reveal($('#rewardGrid'));
   }
 
-  /* ---------------------------------------------------------------------
-     9. RESGATE DE RECOMPENSAS
-     --------------------------------------------------------------------- */
   function voucherCode() {
     var used = state.resgates.map(function (h) { return h.voucher; });
     var code;
@@ -731,9 +684,6 @@
     );
   }
 
-  /* ---------------------------------------------------------------------
-     10. DESCARTE COM FOTO (POST /schedules + /schedules/upload-photo)
-     --------------------------------------------------------------------- */
   var previewURL = null;
   var protocoloPendente = null;
   var dadosPendentes = null;
@@ -884,7 +834,6 @@
       button.textContent = 'Enviando...';
 
       try {
-        // 1. Cria o agendamento (só uma vez, mesmo se a foto falhar)
         if (!protocoloPendente) {
           uploadMessage('Criando agendamento...');
           var agendamento = await criarAgendamento(dados);
@@ -896,7 +845,6 @@
           throw new Error('O agendamento ' + protocoloPendente + ' já foi criado. Mantenha os mesmos dados e reenvie só a foto.');
         }
 
-        // 2. Envia a foto
         uploadMessage('Enviando foto...');
         await enviarFoto(protocoloPendente, file);
 
@@ -929,9 +877,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     11. NAVEGAÇÃO SPA
-     --------------------------------------------------------------------- */
   var SCREENS = ['inicio', 'ecopontos', 'extrato', 'recompensas', 'upload'];
 
   function showScreen(name, focus) {
@@ -978,9 +923,6 @@
     showScreen(inicial, false);
   }
 
-  /* ---------------------------------------------------------------------
-     12. TEMA CLARO / ESCURO
-     --------------------------------------------------------------------- */
   function applyTheme(theme) {
     var dark = theme === 'dark';
     if (dark) document.documentElement.setAttribute('data-theme', 'dark');
@@ -1001,9 +943,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     13. SPLASH (exatamente 3 segundos)
-     --------------------------------------------------------------------- */
   function initSplash(onDone) {
     var splash = $('#splash');
     var bar = $('#splashBar');
@@ -1032,9 +971,6 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---------------------------------------------------------------------
-     14. NEWSLETTER (abre após 20 s de navegação)
-     --------------------------------------------------------------------- */
   var lastFocus = null;
 
   function openNewsletter() {
@@ -1069,7 +1005,6 @@
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeNewsletter(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeNewsletter(); });
 
-    // Mantém o foco do teclado dentro do modal
     overlay.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Tab') return;
       var items = $all('button, input', overlay);
@@ -1114,9 +1049,6 @@
     setTimeout(openNewsletter, NEWSLETTER_MS);
   }
 
-  /* ---------------------------------------------------------------------
-     15. INICIALIZAÇÃO
-     --------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
     renderSaldo(false);
@@ -1124,7 +1056,6 @@
     initExtrato();
     initUpload();
 
-    // Ecopontos e categorias primeiro: o extrato usa as categorias para os ícones
     iniciarEcopontos().then(function () {
       return carregarDescartes();
     }).then(atualizarExtrato);

@@ -7,7 +7,6 @@
   <meta name="description" content="Encontre ecopontos, acompanhe seu extrato de EcoPoints e resgate benefícios da cidade de São Paulo.">
   <meta name="theme-color" content="#1C3144">
 
-  <!-- Aplica o tema salvo antes de pintar a tela (evita piscar) -->
   <script>
     try {
       if (localStorage.getItem('ecosp-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
@@ -22,7 +21,6 @@
 <body>
   <a class="skip-link" href="#app">Pular para o conteúdo</a>
 
-  <!-- ================= SPLASH (3 segundos) ================= -->
   <div class="splash" id="splash" role="status" aria-live="polite">
     <div class="splash-logo" aria-hidden="true">♻️</div>
     <p class="splash-title">EcoSP Experience</p>
@@ -33,7 +31,6 @@
     <span class="splash-percent" id="splashPercent">0%</span>
   </div>
 
-  <!-- ================= CABEÇALHO ================= -->
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="#inicio" data-route="inicio" aria-label="EcoSP Experience — Início">
@@ -56,7 +53,6 @@
 
   <main class="container" id="app" tabindex="-1">
 
-    <!-- ================= TELA: INÍCIO ================= -->
     <section class="screen is-active" id="inicio" data-screen="inicio" aria-labelledby="inicio-titulo">
       <div class="home-grid">
         <div class="home-main">
@@ -120,7 +116,6 @@
       </div>
     </section>
 
-    <!-- ================= TELA: ECOPONTOS ================= -->
     <section class="screen" id="ecopontos" data-screen="ecopontos" aria-labelledby="ecopontos-titulo">
       <header class="page-head">
         <h1 id="ecopontos-titulo"><span aria-hidden="true">📍</span> Rede Municipal de Ecopontos</h1>
@@ -135,10 +130,6 @@
       <p class="sr-only" id="ecoCount" aria-live="polite"></p>
       <div class="eco-grid" id="ecoGrid"></div>
     </section>
-
-    
-
-<!-- ================= TELA: UPLOAD ================= -->
 
 <section class="screen" id="upload" data-screen="upload"
     aria-labelledby="upload-title">
@@ -169,8 +160,6 @@
 
             <h2>Registrar descarte</h2>
 
-            <!-- Nome completo -->
-
             <div class="upload-group">
 
                 <label for="upload-name">
@@ -184,8 +173,6 @@
 
             </div>
 
-            <!-- E-mail -->
-
             <div class="upload-group">
 
                 <label for="upload-email">E-mail</label>
@@ -196,8 +183,6 @@
                     required>
 
             </div>
-
-            <!-- Ecoponto -->
 
             <div class="upload-group">
 
@@ -215,8 +200,6 @@
 
             </div>
 
-            <!-- Categoria -->
-
             <div class="upload-group">
 
                 <label for="upload-category">
@@ -233,8 +216,6 @@
 
             </div>
 
-            <!-- Data do descarte -->
-
             <div class="upload-group">
 
                 <label for="upload-date">
@@ -246,8 +227,6 @@
                     required>
 
             </div>
-
-            <!-- Quantidade em quilos -->
 
             <div class="upload-group">
 
@@ -264,8 +243,6 @@
                     required>
 
             </div>
-
-            <!-- Upload da imagem -->
 
             <div class="upload-group">
 
@@ -299,14 +276,10 @@
 
             </div>
 
-            <!-- Mensagem de confirmação ou erro -->
-
             <p class="form-msg"
                 id="upload-message"
                 aria-live="polite">
             </p>
-
-            <!-- Botão de envio -->
 
             <button class="btn btn-primary btn-block"
                 type="submit">
@@ -321,9 +294,6 @@
 
 </section>
 
-
-
-    <!-- ================= TELA: EXTRATO ================= -->
     <section class="screen" id="extrato" data-screen="extrato" aria-labelledby="extrato-titulo">
       <header class="page-head">
         <h1 id="extrato-titulo"><span aria-hidden="true">📊</span> Extrato de EcoPoints &amp; Metas</h1>
@@ -407,7 +377,6 @@
       </section>
     </section>
 
-    <!-- ================= TELA: RECOMPENSAS ================= -->
     <section class="screen" id="recompensas" data-screen="recompensas" aria-labelledby="recompensas-titulo">
       <header class="page-head page-head-split">
         <div>
@@ -425,7 +394,6 @@
     </section>
   </main>
 
-  <!-- ================= NAVEGAÇÃO INFERIOR (mobile) ================= -->
   <nav class="bottom-nav" aria-label="Navegação inferior">
     <a class="bottom-link" href="#inicio" data-route="inicio"><span aria-hidden="true">🏠</span>Início</a>
     <a class="bottom-link" href="#ecopontos" data-route="ecopontos"><span aria-hidden="true">📍</span>Ecopontos</a>
@@ -433,7 +401,6 @@
     <a class="bottom-link" href="#recompensas" data-route="recompensas"><span aria-hidden="true">🎁</span>Prêmios</a>
   </nav>
 
-  <!-- ================= MODAL: NEWSLETTER (20 segundos) ================= -->
   <div class="modal-overlay" id="newsletter" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newsletter-titulo" aria-describedby="newsletter-texto">
       <button class="modal-close" id="newsletterClose" type="button" aria-label="Fechar">×</button>
