@@ -1,35 +1,36 @@
 /* =========================================================================
    EcoSP Experience · Totem & App — Módulo E
-   app.js — dados, navegação SPA, splash, filtros, extrato, resgate,
-   tema claro/escuro e newsletter.
+   app.js — navegação SPA, splash, ecopontos, descarte com foto, extrato,
+   resgate, tema claro/escuro e newsletter.
 
-   EXTRATO: os descartes vêm da API (Módulo C):
-   GET {API_BASE}/schedules/citizen/{email}
-   Os resgates ficam no navegador (state.historico) e o saldo é
-   sempre: pontos ganhos (API) - pontos gastos em resgates.
+   Dados vindos da API do Módulo C (API_BASE):
+     GET  /categories                   pills de filtro e materiais
+     GET  /ecopoints?category_id=       cards e filtro por material
+     POST /schedules                    agendamento do descarte
+     POST /schedules/upload-photo       foto do resíduo
+     GET  /schedules/citizen/{email}    extrato do cidadão
+   Os resgates de recompensas ficam no navegador (localStorage).
    ========================================================================= */
 (function () {
   'use strict';
 
   /* ---------------------------------------------------------------------
-     1. DADOS
+     1. CONFIGURAÇÃO E DADOS FIXOS
      --------------------------------------------------------------------- */
+  // Na prova, troque pelo endereço do servidor: 'http://IP/XXX_modulo_c/api'
+  var API_BASE = 'https://ecosp-projetocolaboradores.onrender.com/api';
+
   var SPLASH_MS = 3000;
   var NEWSLETTER_MS = 20000;
-  const API_URL = 'http://localhost/EcoSP/back-end/ecosp_projetoColaboradores/api'; //endereço temporario, esperando servidor do grupo
+  var AVISO_SERVIDOR_MS = 4000;
   var STORAGE = {
     theme: 'ecosp-theme',
-    state: 'ecosp_state_v2',
+    state: 'ecosp_state_v3',
+    cidadao: 'ecosp_cidadao',
     newsletter: 'ecosp_newsletter',
     newsletterDone: 'ecosp_newsletter_inscrito'
   };
 
-  // --- Integração com a API (AJUSTE AQUI) ---
-  // Teste local (arquivo teste.php do backend). Na prova: '/XXX_modulo_c/api'
-  var API_BASE = '/ecosp_colaboradoresFrontend/api-local/index.php'; // teste local. Na prova: '/XXX_modulo_c/api'
-  var CITIZEN_EMAIL = 'carlos@email.com';
-
-  // --- Regras do Extrato ---
   var META_MENSAL_KG = 10;
   var NIVEIS = [
     { nome: 'Bronze', min: 0 },
@@ -40,64 +41,27 @@
   // Impacto por kg reciclado (estimativas didáticas)
   var FATORES = { co2: 1.8, agua: 25, energia: 4, arvores: 0.05 };
 
-  var MATERIALS = {
-    plasticos: 'Plásticos',
-    papeis: 'Papéis',
-    metais: 'Metais',
-    vidros: 'Vidros',
-    eletronicos: 'Eletrônicos'
+  var MATERIAL_META = {
+    plasticos:   { label: 'Plásticos',   icon: '🧴', cls: 'tag-plasticos' },
+    papeis:      { label: 'Papéis',      icon: '📦', cls: 'tag-papeis' },
+    metais:      { label: 'Metais',      icon: '🥫', cls: 'tag-metais' },
+    vidros:      { label: 'Vidros',      icon: '🍾', cls: 'tag-vidros' },
+    eletronicos: { label: 'Eletrônicos', icon: '💻', cls: 'tag-eletronicos' }
   };
+  var ICONE_POR_NOME = { plastic: '🧴', box: '📦', metal: '🥫', glass: '🍾', cpu: '💻', oil: '🛢️' };
 
-  var ECOPONTOS = [
-    {
-      id: 1, nome: 'Ecoponto Pinheiros', zona: 'Zona Oeste', bairro: 'Pinheiros',
-      endereco: 'Praça Victor Civita, 100',
-      descricao: 'Unidade modelo com esteira automatizada e balança digital com integração direta ao app EcoSP.',
-      destaque: 'Plásticos, Vidros, Metais e Eletrônicos.',
-      materiais: ['plasticos', 'vidros', 'metais', 'eletronicos'],
-      abre: '08:00', fecha: '18:00', selo: '+10% EcoPoints'
-    },
-    {
-      id: 2, nome: 'Ecoponto Mooca', zona: 'Zona Leste', bairro: 'Mooca',
-      endereco: 'Rua dos Trilhos, 800',
-      descricao: 'Especializado na recepção de grandes volumes de plásticos industriais, papéis e sucata metálica.',
-      destaque: 'Plásticos, Papéis e Componentes Metálicos.',
-      materiais: ['plasticos', 'papeis', 'metais'],
-      abre: '08:00', fecha: '17:00', selo: 'Balança Rápida'
-    },
-    {
-      id: 3, nome: 'Ecoponto Santana', zona: 'Zona Norte', bairro: 'Santana',
-      endereco: 'Av. Zaki Narchi, 500',
-      descricao: 'Posto amplo com recebimento simultâneo de lixo eletrônico, pilhas, óleo de cozinha e recicláveis secos.',
-      destaque: 'Coleta geral de secos, baterias e vidros.',
-      materiais: ['plasticos', 'papeis', 'vidros', 'eletronicos'],
-      abre: '08:00', fecha: '18:00', selo: 'Ponto Completo'
-    },
-    {
-      id: 4, nome: 'Ecoponto Santo Amaro', zona: 'Zona Sul', bairro: 'Santo Amaro',
-      endereco: 'Rua Arquiteto Roberto, 350',
-      descricao: 'Local de fácil acesso ao lado da estação com depósito automatizado e suporte a descarte comunitário.',
-      destaque: 'Ponto de descarte completo com alta capacidade.',
-      materiais: ['plasticos', 'papeis', 'eletronicos'],
-      abre: '08:00', fecha: '18:00', selo: 'Estacionamento Grátis'
-    },
-    {
-      id: 5, nome: 'Ecoponto Tatuapé', zona: 'Zona Leste', bairro: 'Tatuapé',
-      endereco: 'Rua Melo Peixoto, 1200',
-      descricao: 'Infraestrutura reforçada para vidros laminados, garrafas retornáveis, latas de alumínio e embalagens cartonadas.',
-      destaque: 'Vidros, metais e embalagens cartonadas.',
-      materiais: ['papeis', 'vidros', 'metais'],
-      abre: '08:00', fecha: '17:00', selo: 'Vidros Especiais'
-    },
-    {
-      id: 6, nome: 'Ecoponto Butantã', zona: 'Zona Oeste', bairro: 'Butantã',
-      endereco: 'Rua Desembargador Armando, 280',
-      descricao: 'Focado em descarte universitário e residencial com triagem ágil de cabos, informática e polímeros.',
-      destaque: 'Cabos, informática e polímeros.',
-      materiais: ['plasticos', 'eletronicos'],
-      abre: '08:00', fecha: '17:00', selo: 'Descarte Rápido'
-    }
-  ];
+  var STATUS_LABEL = { Concluido: 'Concluído', Pendente: 'Pendente', Cancelado: 'Cancelado' };
+
+  var CAMPOS = {
+    citizen_name: 'Nome',
+    citizen_email: 'E-mail',
+    ecopoint_id: 'Ecoponto',
+    category_id: 'Material',
+    weight_kg: 'Quantidade',
+    scheduled_date: 'Data',
+    protocol: 'Protocolo',
+    photo: 'Foto'
+  };
 
   var RECOMPENSAS = [
     { id: 'iptu', categoria: 'Prefeitura SP', icone: '🏡', titulo: 'Desconto de R$ 30 no IPTU Verde', curto: 'Desconto R$ 30 IPTU Verde', descricao: 'Abatimento direto na guia de pagamento anual do IPTU para imóveis residenciais da capital.', custo: 500, estoque: 'Disponível' },
@@ -107,12 +71,6 @@
     { id: 'composteira', categoria: 'Casa Sustentável', icone: '🪱', titulo: 'Kit Composteira Doméstica', curto: 'Kit Composteira Doméstica', descricao: 'Composteira compacta de 3 andares com serragem e manual para reciclagem de restos de cozinha.', custo: 800, estoque: 'Últimas unidades' },
     { id: 'ecobag', categoria: 'Acessórios', icone: '🛍️', titulo: 'Ecobag 100% Algodão Reciclado', curto: 'Ecobag Algodão Reciclado', descricao: 'Sacola ecológica resistente estampada com arte exclusiva da campanha EcoSP Recicla.', custo: 80, estoque: 'Disponível' }
   ];
-
-  // historico = SOMENTE resgates (saídas). Os descartes vêm da API.
-  var ESTADO_INICIAL = {
-    saldo: 0,
-    historico: []
-  };
 
   /* ---------------------------------------------------------------------
      2. UTILITÁRIOS
@@ -144,146 +102,152 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  }
+  function esperar(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
 
   /* ---------------------------------------------------------------------
-     3. ESTADO (saldo e resgates ficam salvos no navegador)
+     3. COMUNICAÇÃO COM A API
+     --------------------------------------------------------------------- */
+  function mensagemErro(dados, status) {
+    if (dados && dados.details && typeof dados.details === 'object') {
+      var partes = Object.keys(dados.details).map(function (campo) {
+        return (CAMPOS[campo] || campo) + ': ' + dados.details[campo];
+      });
+      if (partes.length) return partes.join(' ');
+    }
+    if (dados && dados.error) return dados.error;
+    return 'O servidor respondeu com erro ' + status + '.';
+  }
+
+  function api(rota, opcoes) {
+    opcoes = opcoes || {};
+    var headers = Object.assign({ Accept: 'application/json' }, opcoes.headers || {});
+
+    return fetch(API_BASE + rota, Object.assign({}, opcoes, { headers: headers }))
+      .catch(function () {
+        throw new Error('Não foi possível falar com o servidor. Ele pode estar iniciando; tente novamente em alguns segundos.');
+      })
+      .then(function (resp) {
+        return resp.json()
+          .catch(function () { return {}; })
+          .then(function (dados) {
+            if (!resp.ok) {
+              var erro = new Error(mensagemErro(dados, resp.status));
+              erro.status = resp.status;
+              throw erro;
+            }
+            return dados;
+          });
+      });
+  }
+
+  /* ---------------------------------------------------------------------
+     4. ESTADO (cidadão e resgates ficam salvos no navegador)
      --------------------------------------------------------------------- */
   var state = (function () {
     var saved = storageGet(STORAGE.state);
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* usa o inicial */ }
     }
-    return JSON.parse(JSON.stringify(ESTADO_INICIAL));
+    return { saldo: 0, resgates: [] };
   })();
-  if (!Array.isArray(state.historico)) state.historico = [];
+  if (!Array.isArray(state.resgates)) state.resgates = [];
   if (typeof state.saldo !== 'number') state.saldo = 0;
 
   function saveState() { storageSet(STORAGE.state, JSON.stringify(state)); }
 
-  /* ---------------------------------------------------------------------
-     3b. DESCARTES VINDOS DA API (GET /schedules/citizen/{email})
-     --------------------------------------------------------------------- */
+  var cidadao = (function () {
+    try { return JSON.parse(storageGet(STORAGE.cidadao)) || {}; } catch (e) { return {}; }
+  })();
+
+  function salvarCidadao(dados) {
+    cidadao = { nome: dados.nome || cidadao.nome || '', email: dados.email };
+    storageSet(STORAGE.cidadao, JSON.stringify(cidadao));
+  }
+
+  var categorias = [];
+  var ecopontos = [];
   var descartes = [];
 
-  var STATUS_LABEL = { Concluido: 'Concluído', Pendente: 'Pendente', Cancelado: 'Cancelado' };
-  var ICONES = { plasticos: '🧴', papeis: '📦', metais: '🥫', vidros: '🍾', eletronicos: '🔋' };
-
-  // 'Plásticos e Garrafas PET' -> 'plasticos' (o histórico da API não traz o slug)
-  function slugCategoria(nome) {
-    var n = String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    var chaves = ['plast', 'papel', 'meta', 'vidro', 'eletr'];
-    var slugs = ['plasticos', 'papeis', 'metais', 'vidros', 'eletronicos'];
-    for (var i = 0; i < chaves.length; i++) {
-      if (n.indexOf(chaves[i]) === 0) return slugs[i];
-    }
-    return null;
+  /* ---------------------------------------------------------------------
+     5. CATEGORIAS E ECOPONTOS
+     --------------------------------------------------------------------- */
+  function metaMaterial(cat) {
+    return MATERIAL_META[cat.slug] || {
+      label: cat.name,
+      icon: ICONE_POR_NOME[cat.icon_name] || '♻️',
+      cls: ''
+    };
   }
 
-  // Converte uma linha da API para o formato que o renderHistorico usa
-  function fromApi(i) {
+  // '08:00 - 18:00' ou 'Segunda a Sábado, das 08h às 17h' -> { abre, fecha }
+  function lerHorario(texto) {
+    var horas = String(texto || '').match(/\d{1,2}(?::\d{2}|h\d{0,2})/g);
+    if (!horas || horas.length < 2) return null;
+    var norm = horas.map(function (h) {
+      var p = h.replace('h', ':').split(':');
+      return p[0].padStart(2, '0') + ':' + (p[1] || '00').padEnd(2, '0');
+    });
+    return { abre: norm[0], fecha: norm[norm.length - 1] };
+  }
+
+  function normalizarEcoponto(e) {
+    var horario = lerHorario(e.operating_hours);
+    var cats = e.accepted_categories || [];
+    var maiorPts = cats.reduce(function (m, c) { return Math.max(m, c.points_per_kg); }, 0);
+
     return {
-      data: i.scheduled_date,
-      ecoponto: i.ecopoint_name,
-      icone: ICONES[slugCategoria(i.category_name)] || '♻️',
-      material: i.category_name,
-      peso: Number(i.weight_kg),
-      pontos: Number(i.ecopoints_earned),
-      status: STATUS_LABEL[i.status] || i.status
+      id: e.id,
+      nome: e.name,
+      bairro: e.neighborhood,
+      endereco: e.address,
+      telefone: e.contact_phone,
+      horarioTexto: e.operating_hours,
+      abre: horario ? horario.abre : null,
+      fecha: horario ? horario.fecha : null,
+      categorias: cats,
+      selo: maiorPts ? 'Até ' + maiorPts + ' pts/kg' : ''
     };
   }
 
-  function mostrarAvisoExtrato(texto) {
-    var aviso = $('#extratoAviso');
-    if (!aviso) return;
-    aviso.textContent = texto;
-    aviso.hidden = !texto;
-  }
-
-  function carregarDescartes() {
-    var url = API_BASE + '/schedules/citizen/' + encodeURIComponent(CITIZEN_EMAIL);
-    return fetch(url, { headers: { Accept: 'application/json' } })
-      .then(function (resp) {
-        if (resp.status === 404) return { history: [] };   // sem histórico não é erro
-        if (!resp.ok) throw new Error('API respondeu ' + resp.status);
-        return resp.json();
-      })
-      .then(function (dados) {
-        descartes = (dados.history || []).map(fromApi);
-        mostrarAvisoExtrato('');
-      })
-      .catch(function (err) {
-        console.error('Extrato: falha ao buscar a API.', err);
-        descartes = [];
-        mostrarAvisoExtrato('Não foi possível carregar seus descartes agora. Verifique se a API está no ar.');
-      });
-  }
-
-  // Descartes cancelados não contam em pontos, meta nem impacto
-  function ativos() {
-    return descartes.filter(function (h) { return h.status !== 'Cancelado'; });
-  }
-  function totalGanho() {
-    return ativos().reduce(function (s, h) { return s + h.pontos; }, 0);
-  }
-  function totalGasto() {
-    return state.historico.reduce(function (s, h) { return h.pontos < 0 ? s - h.pontos : s; }, 0);
-  }
-  function recalcSaldo() {
-    state.saldo = totalGanho() - totalGasto();
-  }
-
-  function renderResumoExtrato() {
-    var lista = ativos();
-    var ganho = totalGanho();
-    var peso = lista.reduce(function (s, h) { return s + h.peso; }, 0);
-
-    // Nível (pelo total ganho: resgatar não rebaixa)
-    var atual = NIVEIS[0];
-    var proximo = null;
-    NIVEIS.forEach(function (n, i) {
-      if (ganho >= n.min) { atual = n; proximo = NIVEIS[i + 1] || null; }
+  function carregarCategorias() {
+    return api('/categories').then(function (lista) {
+      categorias = lista;
+      renderPills();
+      preencherMateriais();
     });
-    $('#extratoNivel').textContent = 'Cidadão Sustentável • Nível ' + atual.nome;
-    $('#extratoProximo').textContent = proximo
-      ? 'Continue assim para atingir o Nível ' + proximo.nome + '!'
-      : 'Você alcançou o nível máximo!';
+  }
 
-    // Meta: mês mais recente que tem descarte (o seed é de outubro)
-    var meses = lista.map(function (h) { return h.data.slice(0, 7); }).sort();
-    var ref = meses.length ? meses[meses.length - 1] : '';
-    var pesoMes = lista
-      .filter(function (h) { return h.data.slice(0, 7) === ref; })
-      .reduce(function (s, h) { return s + h.peso; }, 0);
-    var pct = Math.min(100, Math.round(pesoMes / META_MENSAL_KG * 100));
+  function carregarEcopontos() {
+    return api('/ecopoints').then(function (lista) {
+      ecopontos = lista.map(normalizarEcoponto);
+      preencherEcopontosUpload();
+      return ecopontos;
+    });
+  }
 
-    $('#extratoKgMes').textContent = formatKg(pesoMes);
-    $('#extratoMetaTexto').textContent = pesoMes.toFixed(1) + ' / ' + META_MENSAL_KG + ' kg';
-    $('#extratoMetaBarra').setAttribute('aria-valuenow', String(pct));
-    $('#extratoMetaPreenchimento').style.width = pct + '%';
+  function getStatusAtendimento(abre, fecha) {
+    if (!abre || !fecha) return null;
+    var now = new Date();
+    var minAtual = now.getHours() * 60 + now.getMinutes();
+    var pAbre = abre.split(':');
+    var pFecha = fecha.split(':');
+    var minAbre = parseInt(pAbre[0], 10) * 60 + parseInt(pAbre[1], 10);
+    var minFecha = parseInt(pFecha[0], 10) * 60 + parseInt(pFecha[1], 10);
+    var aberto = minAtual >= minAbre && minAtual < minFecha;
 
-    // Impacto ambiental
-    var impacto = {
-      co2: (peso * FATORES.co2).toFixed(1) + ' kg',
-      agua: Math.round(peso * FATORES.agua) + ' L',
-      energia: (peso * FATORES.energia).toFixed(1) + ' kWh',
-      arvores: (peso * FATORES.arvores).toFixed(1)
+    return {
+      aberto: aberto,
+      texto: aberto ? '● Aberto agora' : '● Fechado no momento'
     };
-    Object.keys(impacto).forEach(function (k) {
-      var el = $('[data-impact="' + k + '"]');
-      if (el) el.textContent = impacto[k];
-    });
-  }
-
-  function atualizarExtrato() {
-    recalcSaldo();
-    saveState();
-    renderSaldo(false);
-    renderResumoExtrato();
-    renderHistorico(false);
   }
 
   /* ---------------------------------------------------------------------
-     4. ENTRADA ESCALONADA DOS CARDS
+     6. ENTRADA ESCALONADA DOS CARDS
      --------------------------------------------------------------------- */
   var observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(function (entries) {
@@ -304,7 +268,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     5. RENDERIZAÇÃO
+     7. RENDERIZAÇÃO
      --------------------------------------------------------------------- */
   function renderSaldo(animate) {
     $all('[data-saldo]').forEach(function (el) {
@@ -320,82 +284,98 @@
     });
   }
 
+  function estadoCarregando(alvo, texto) {
+    alvo.innerHTML = '<p class="empty-state">' + texto + '</p>';
+    var timer = setTimeout(function () {
+      var p = $('.empty-state', alvo);
+      if (p) p.innerHTML = texto + '<br><small>O servidor pode levar até 1 minuto para iniciar na primeira visita.</small>';
+    }, AVISO_SERVIDOR_MS);
+    return function () { clearTimeout(timer); };
+  }
+
+  function estadoErro(alvo, mensagem) {
+    alvo.innerHTML =
+      '<div class="empty-state">' +
+        '<p>' + escapeHTML(mensagem) + '</p>' +
+        '<button class="btn btn-light" type="button" data-action="recarregar">Tentar novamente</button>' +
+      '</div>';
+  }
+
   function renderFeatured() {
-    var html = ECOPONTOS.slice(0, 4).map(function (e) {
+    var grid = $('#featuredGrid');
+    grid.innerHTML = ecopontos.slice(0, 4).map(function (e) {
+      var status = getStatusAtendimento(e.abre, e.fecha);
+      var materiais = e.categorias.map(function (c) { return metaMaterial(c).label; }).join(', ');
+      var aviso = !status
+        ? escapeHTML(e.horarioTexto)
+        : status.aberto
+          ? '● Aberto hoje até às ' + e.fecha.slice(0, 2) + 'h'
+          : '● Fechado agora • abre às ' + e.abre.slice(0, 2) + 'h';
+
       return (
         '<article class="card feature-card reveal">' +
-          '<span class="zone-tag">' + e.zona + '</span>' +
-          '<h3>' + e.nome + '</h3>' +
-          '<p>' + e.endereco + ' • ' + e.destaque + '</p>' +
-          '<p class="open-status">● Aberto hoje até às ' + e.fecha.slice(0, 2) + 'h</p>' +
+          '<span class="zone-tag">' + escapeHTML(e.bairro) + '</span>' +
+          '<h3>' + escapeHTML(e.nome) + '</h3>' +
+          '<p>' + escapeHTML(e.endereco) + ' • ' + escapeHTML(materiais) + '</p>' +
+          '<p class="open-status' + (status && !status.aberto ? ' is-closed' : '') + '">' + aviso + '</p>' +
         '</article>'
       );
     }).join('');
-    $('#featuredGrid').innerHTML = html;
-    reveal($('#featuredGrid'));
-  }
-
-var MATERIAL_META = {
-    plasticos:   { label: 'Plásticos',   icon: '🧴', cls: 'tag-plasticos' },
-    papeis:      { label: 'Papéis',      icon: '📦', cls: 'tag-papeis' },
-    metais:      { label: 'Metais',      icon: '🥫', cls: 'tag-metais' },
-    vidros:      { label: 'Vidros',      icon: '🍾', cls: 'tag-vidros' },
-    eletronicos: { label: 'Eletrônicos', icon: '💻', cls: 'tag-eletronicos' }
-  };
-
-  function getStatusAtendimento(abre, fecha) {
-    var now = new Date();
-    var minAtual = now.getHours() * 60 + now.getMinutes();
-    var pAbre = abre.split(':');
-    var pFecha = fecha.split(':');
-    var minAbre = parseInt(pAbre[0], 10) * 60 + parseInt(pAbre[1], 10);
-    var minFecha = parseInt(pFecha[0], 10) * 60 + parseInt(pFecha[1], 10);
-    var aberto = minAtual >= minAbre && minAtual < minFecha;
-
-    return {
-      aberto: aberto,
-      texto: aberto ? '● Aberto agora' : '● Fechado no momento'
-    };
+    reveal(grid);
   }
 
   function ecoCard(e) {
     var status = getStatusAtendimento(e.abre, e.fecha);
-    var tags = e.materiais.map(function (m) {
-      var meta = MATERIAL_META[m] || { label: MATERIALS[m], icon: '♻️', cls: '' };
-      return '<span class="tag ' + meta.cls + '">' + meta.icon + ' ' + meta.label + '</span>';
+    var tags = e.categorias.map(function (c) {
+      var meta = metaMaterial(c);
+      return '<span class="tag ' + meta.cls + '">' + meta.icon + ' ' + escapeHTML(meta.label) + '</span>';
     }).join('');
 
     return (
-      '<article class="card eco-card reveal" tabindex="0" aria-label="' + e.nome + '">' +
+      '<article class="card eco-card reveal" tabindex="0" aria-label="' + escapeHTML(e.nome) + '">' +
         '<div class="eco-card-top">' +
-          '<span class="zone-tag">' + e.zona + '</span>' +
-          '<span class="eco-status ' + (status.aberto ? 'is-open' : 'is-closed') + '">' + status.texto + '</span>' +
+          '<span class="zone-tag">' + escapeHTML(e.bairro) + '</span>' +
+          (status ? '<span class="eco-status ' + (status.aberto ? 'is-open' : 'is-closed') + '">' + status.texto + '</span>' : '') +
         '</div>' +
-        '<h3>' + e.nome + '</h3>' +
-        '<p class="eco-address"><span aria-hidden="true">📍</span> ' + e.endereco + ' • ' + e.bairro + '</p>' +
-        '<p class="eco-desc">' + e.descricao + '</p>' +
+        '<h3>' + escapeHTML(e.nome) + '</h3>' +
+        '<p class="eco-address"><span aria-hidden="true">📍</span> ' + escapeHTML(e.endereco) + ' • ' + escapeHTML(e.bairro) + '</p>' +
+        (e.telefone ? '<p class="eco-desc"><span aria-hidden="true">📞</span> ' + escapeHTML(e.telefone) + '</p>' : '') +
         '<div class="tags" aria-label="Materiais aceitos">' + tags + '</div>' +
         '<div class="eco-footer">' +
-          '<span>🕒 ' + e.abre + ' às ' + e.fecha + '</span>' +
-          '<span class="bonus-tag">' + e.selo + '</span>' +
+          '<span>🕒 ' + (status ? e.abre + ' às ' + e.fecha : escapeHTML(e.horarioTexto)) + '</span>' +
+          (e.selo ? '<span class="bonus-tag">' + e.selo + '</span>' : '') +
         '</div>' +
         '<button class="btn btn-primary upload-button" type="button" data-upload="' + e.id + '">Registrar descarte</button>' +
       '</article>'
     );
   }
 
+  function renderPills() {
+    var barra = $('.filter-bar');
+    $all('.pill[data-filter]:not([data-filter="todos"])', barra).forEach(function (p) { p.remove(); });
+
+    categorias.forEach(function (c) {
+      var meta = metaMaterial(c);
+      var pill = document.createElement('button');
+      pill.className = 'pill';
+      pill.type = 'button';
+      pill.setAttribute('data-filter', c.slug);
+      pill.setAttribute('data-category-id', String(c.id));
+      pill.setAttribute('aria-pressed', 'false');
+      pill.innerHTML = '<span aria-hidden="true">' + meta.icon + '</span> ' + escapeHTML(meta.label);
+      barra.appendChild(pill);
+    });
+  }
+
   var currentFilter = 'todos';
+  var filtroAtual = 0;
 
-  function renderEcopontos(filter) {
-    var list = filter === 'todos'
-      ? ECOPONTOS
-      : ECOPONTOS.filter(function (e) { return e.materiais.indexOf(filter) !== -1; });
-
+  function renderEcopontos(list) {
     var grid = $('#ecoGrid');
     grid.innerHTML = list.length
       ? list.map(ecoCard).join('')
       : '<p class="empty-state">Nenhum ecoponto aceita este material no momento.</p>';
-    $('#ecoCount').textContent = 'Mostrando ' + list.length + ' de ' + ECOPONTOS.length + ' ecopontos';
+    $('#ecoCount').textContent = 'Mostrando ' + list.length + ' de ' + ecopontos.length + ' ecopontos';
     reveal(grid);
   }
 
@@ -409,23 +389,200 @@ var MATERIAL_META = {
       pill.setAttribute('aria-pressed', String(active));
     });
 
+    var pill = $('.pill[data-filter="' + filter + '"]');
+    var categoriaId = pill && pill.getAttribute('data-category-id');
+    var busca = filter === 'todos'
+      ? Promise.resolve(ecopontos)
+      : api('/ecopoints?category_id=' + encodeURIComponent(categoriaId)).then(function (lista) {
+          return lista.map(normalizarEcoponto);
+        });
+
+    var pedido = ++filtroAtual;
     var grid = $('#ecoGrid');
     grid.classList.add('is-filtering');
-    setTimeout(function () {
-      renderEcopontos(filter);
-      grid.classList.remove('is-filtering');
-    }, 180);
+
+    Promise.all([busca, esperar(180)])
+      .then(function (r) {
+        if (pedido === filtroAtual) renderEcopontos(r[0]);
+      })
+      .catch(function (erro) {
+        if (pedido === filtroAtual) estadoErro(grid, erro.message);
+      })
+      .then(function () {
+        if (pedido === filtroAtual) grid.classList.remove('is-filtering');
+      });
   }
 
-  // Resgates (saídas) + descartes da API, do mais recente ao mais antigo
+  function iniciarEcopontos() {
+    var paraFeatured = estadoCarregando($('#featuredGrid'), 'Carregando ecopontos...');
+    var paraGrid = estadoCarregando($('#ecoGrid'), 'Carregando ecopontos...');
+
+    currentFilter = 'todos';
+    $all('.pill[data-filter]').forEach(function (pill) {
+      var active = pill.getAttribute('data-filter') === 'todos';
+      pill.classList.toggle('is-active', active);
+      pill.setAttribute('aria-pressed', String(active));
+    });
+
+    return Promise.all([carregarCategorias(), carregarEcopontos()])
+      .then(function () {
+        paraFeatured();
+        paraGrid();
+        renderFeatured();
+        renderEcopontos(ecopontos);
+      })
+      .catch(function (erro) {
+        paraFeatured();
+        paraGrid();
+        estadoErro($('#featuredGrid'), erro.message);
+        estadoErro($('#ecoGrid'), erro.message);
+      });
+  }
+
+  /* ---------------------------------------------------------------------
+     8. EXTRATO (GET /schedules/citizen/{email})
+     --------------------------------------------------------------------- */
+  function fromApi(i) {
+    var cat = categorias.filter(function (c) { return c.id === i.category_id; })[0];
+    return {
+      data: i.scheduled_date,
+      ecoponto: i.ecopoint_name,
+      icone: cat ? metaMaterial(cat).icon : '♻️',
+      material: i.category_name,
+      peso: Number(i.weight_kg),
+      pontos: Number(i.ecopoints_earned),
+      status: STATUS_LABEL[i.status] || i.status
+    };
+  }
+
+  function mostrarAvisoExtrato(texto) {
+    var aviso = $('#extratoAviso');
+    aviso.textContent = texto;
+    aviso.hidden = !texto;
+  }
+
+  var mensagemHistorico = '';
+
+  function carregarDescartes() {
+    mostrarAvisoExtrato('');
+
+    if (!cidadao.email) {
+      descartes = [];
+      mensagemHistorico = 'Informe seu e-mail acima para consultar seus descartes.';
+      return Promise.resolve();
+    }
+
+    mensagemHistorico = 'Carregando seus descartes...';
+    renderHistorico(false);
+
+    return api('/schedules/citizen/' + encodeURIComponent(cidadao.email))
+      .then(function (dados) {
+        descartes = (dados.history || []).map(fromApi);
+        mensagemHistorico = '';
+      })
+      .catch(function (erro) {
+        descartes = [];
+        if (erro.status === 404) {
+          mensagemHistorico = 'Nenhum descarte encontrado para ' + cidadao.email + '. Registre um descarte em um ecoponto.';
+          return;
+        }
+        mensagemHistorico = '';
+        mostrarAvisoExtrato('Não foi possível carregar seus descartes. ' + erro.message);
+      });
+  }
+
+  function resgatesDoCidadao() {
+    return state.resgates.filter(function (r) { return r.email === cidadao.email; });
+  }
+
+  // Descartes cancelados não contam em pontos, meta nem impacto
+  function ativos() {
+    return descartes.filter(function (h) { return h.status !== 'Cancelado'; });
+  }
+  function totalGanho() {
+    return ativos().reduce(function (s, h) { return s + h.pontos; }, 0);
+  }
+  function totalGasto() {
+    return resgatesDoCidadao().reduce(function (s, h) { return s - h.pontos; }, 0);
+  }
+  function recalcSaldo() {
+    state.saldo = totalGanho() - totalGasto();
+  }
+
+  function renderResumoExtrato() {
+    var lista = ativos();
+    var ganho = totalGanho();
+    var peso = lista.reduce(function (s, h) { return s + h.peso; }, 0);
+
+    // Nível pelo total ganho: resgatar não rebaixa
+    var atual = NIVEIS[0];
+    var proximo = null;
+    NIVEIS.forEach(function (n, i) {
+      if (ganho >= n.min) { atual = n; proximo = NIVEIS[i + 1] || null; }
+    });
+    $all('[data-nivel]').forEach(function (el) {
+      el.textContent = 'Cidadão Sustentável • Nível ' + atual.nome;
+    });
+    $('#extratoProximo').textContent = proximo
+      ? 'Continue assim para atingir o Nível ' + proximo.nome + '!'
+      : 'Você alcançou o nível máximo!';
+    $('#inicioProximo').textContent = proximo
+      ? 'Faltam ' + formatPts(proximo.min - ganho) + ' pontos para subir ao Nível ' + proximo.nome + '!'
+      : 'Você alcançou o nível máximo!';
+
+    // Meta: mês mais recente que tem descarte
+    var meses = lista.map(function (h) { return h.data.slice(0, 7); }).sort();
+    var ref = meses.length ? meses[meses.length - 1] : '';
+    var pesoMes = lista
+      .filter(function (h) { return h.data.slice(0, 7) === ref; })
+      .reduce(function (s, h) { return s + h.peso; }, 0);
+    var pct = Math.min(100, Math.round(pesoMes / META_MENSAL_KG * 100));
+
+    $('#extratoKgMes').textContent = formatKg(pesoMes);
+    $('#extratoMetaTexto').textContent = pesoMes.toFixed(1) + ' / ' + META_MENSAL_KG + ' kg';
+    $('#inicioMetaTexto').textContent = pct + '%';
+    $all('[data-meta]').forEach(function (barra) {
+      barra.setAttribute('aria-valuenow', String(pct));
+      $('.progress-bar', barra).style.width = pct + '%';
+    });
+
+    var impacto = {
+      co2: peso * FATORES.co2,
+      agua: peso * FATORES.agua,
+      energia: peso * FATORES.energia,
+      arvores: peso * FATORES.arvores
+    };
+    var texto = {
+      co2: impacto.co2.toFixed(1) + ' kg',
+      agua: Math.round(impacto.agua) + ' L',
+      energia: impacto.energia.toFixed(1) + ' kWh',
+      arvores: impacto.arvores.toFixed(1)
+    };
+    Object.keys(impacto).forEach(function (k) {
+      $all('[data-impact="' + k + '"]').forEach(function (el) { el.textContent = texto[k]; });
+      $all('[data-impact-num="' + k + '"]').forEach(function (el) {
+        el.textContent = k === 'agua' ? String(Math.round(impacto[k])) : impacto[k].toFixed(1);
+      });
+    });
+  }
+
+  // Resgates + descartes da API, do mais recente ao mais antigo
   function listaHistorico() {
-    return state.historico.concat(descartes).sort(function (a, b) {
+    return resgatesDoCidadao().concat(descartes).sort(function (a, b) {
       return b.data.localeCompare(a.data);
     });
   }
 
   function renderHistorico(highlightFirst) {
-    var rows = listaHistorico().map(function (h, i) {
+    var lista = listaHistorico();
+
+    if (!lista.length) {
+      $('#historyBody').innerHTML =
+        '<tr><td class="empty-row" colspan="6">' + escapeHTML(mensagemHistorico || 'Nenhuma movimentação ainda.') + '</td></tr>';
+      return;
+    }
+
+    $('#historyBody').innerHTML = lista.map(function (h, i) {
       var saida = h.pontos < 0;
       return (
         '<tr' + (highlightFirst && i === 0 ? ' class="is-new"' : '') + '>' +
@@ -438,7 +595,53 @@ var MATERIAL_META = {
         '</tr>'
       );
     }).join('');
-    $('#historyBody').innerHTML = rows;
+  }
+
+  function atualizarExtrato() {
+    recalcSaldo();
+    saveState();
+    renderSaldo(false);
+    renderResumoExtrato();
+    renderHistorico(false);
+  }
+
+  function consultarExtrato(email) {
+    salvarCidadao({ email: email.toLowerCase() });
+    $('#cidadaoEmail').value = cidadao.email;
+    return carregarDescartes().then(atualizarExtrato);
+  }
+
+  function initExtrato() {
+    var form = $('#cidadaoForm');
+    var input = $('#cidadaoEmail');
+    var msg = $('#cidadaoMsg');
+
+    input.value = cidadao.email || '';
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = input.value.trim();
+
+      if (!isValidEmail(email)) {
+        input.classList.add('is-invalid');
+        msg.className = 'form-msg is-error';
+        msg.textContent = 'Digite um e-mail válido, como carlos@email.com.';
+        input.focus();
+        return;
+      }
+
+      input.classList.remove('is-invalid');
+      msg.className = 'form-msg';
+      msg.textContent = '';
+      var botao = $('button', form);
+      botao.disabled = true;
+      consultarExtrato(email).then(function () { botao.disabled = false; });
+    });
+
+    input.addEventListener('input', function () {
+      input.classList.remove('is-invalid');
+      msg.textContent = '';
+    });
   }
 
   function renderRecompensas() {
@@ -461,10 +664,10 @@ var MATERIAL_META = {
   }
 
   /* ---------------------------------------------------------------------
-     6. RESGATE DE RECOMPENSAS
+     9. RESGATE DE RECOMPENSAS
      --------------------------------------------------------------------- */
   function voucherCode() {
-    var used = state.historico.map(function (h) { return h.voucher; });
+    var used = state.resgates.map(function (h) { return h.voucher; });
     var code;
     do {
       code = 'ECO-' + String(Math.floor(1000 + Math.random() * 9000)) + '-' + new Date().getFullYear();
@@ -484,7 +687,15 @@ var MATERIAL_META = {
     var r = RECOMPENSAS.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
 
-    recalcSaldo(); // garante o saldo atual (ganhos da API - resgates)
+    if (!cidadao.email) {
+      showAlert('error',
+        '<strong><span aria-hidden="true">⚠️</span> Identifique-se primeiro!</strong>' +
+        'Informe seu e-mail na tela <a class="text-link" href="#extrato" data-route="extrato">Extrato de Pontos</a> para usar seus EcoPoints.'
+      );
+      return;
+    }
+
+    recalcSaldo();
 
     if (state.saldo < r.custo) {
       var faltam = r.custo - state.saldo;
@@ -497,7 +708,8 @@ var MATERIAL_META = {
     }
 
     var code = voucherCode();
-    state.historico.unshift({
+    state.resgates.unshift({
+      email: cidadao.email,
       data: todayISO(),
       ecoponto: 'Catálogo de Recompensas',
       icone: '🎁',
@@ -520,7 +732,205 @@ var MATERIAL_META = {
   }
 
   /* ---------------------------------------------------------------------
-     7. NAVEGAÇÃO SPA
+     10. DESCARTE COM FOTO (POST /schedules + /schedules/upload-photo)
+     --------------------------------------------------------------------- */
+  var previewURL = null;
+  var protocoloPendente = null;
+  var dadosPendentes = null;
+  var pontosPendentes = 0;
+
+  function preencherEcopontosUpload() {
+    var select = $('#upload-ecopoint-name');
+    var atual = select.value;
+    select.innerHTML = '<option value="">Selecione o ecoponto</option>' +
+      ecopontos.map(function (e) {
+        return '<option value="' + e.id + '">' + escapeHTML(e.nome) + '</option>';
+      }).join('');
+    select.value = atual;
+  }
+
+  function preencherMateriais() {
+    var id = Number($('#upload-ecopoint-name').value);
+    var ecoponto = ecopontos.filter(function (e) { return e.id === id; })[0];
+    var select = $('#upload-category');
+    var atual = select.value;
+
+    select.innerHTML = '<option value="">' + (ecoponto ? 'Selecione o material' : 'Escolha o ecoponto primeiro') + '</option>';
+    if (!ecoponto) return;
+
+    ecoponto.categorias.forEach(function (c) {
+      var option = document.createElement('option');
+      option.value = c.id;
+      option.textContent = c.name + ' (' + c.points_per_kg + ' pts/kg)';
+      select.appendChild(option);
+    });
+    select.value = atual;
+  }
+
+  function clearUploadPreview() {
+    var preview = $('#upload-preview');
+    if (previewURL) {
+      URL.revokeObjectURL(previewURL);
+      previewURL = null;
+    }
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  }
+
+  function uploadMessage(texto, tipo) {
+    var msg = $('#upload-message');
+    msg.textContent = texto;
+    msg.className = 'form-msg' + (tipo ? ' is-' + tipo : '');
+  }
+
+  function prepararFormulario(ecopontoId) {
+    $('#upload-form').reset();
+    clearUploadPreview();
+    uploadMessage('');
+    protocoloPendente = null;
+    dadosPendentes = null;
+
+    $('#upload-name').value = cidadao.nome || '';
+    $('#upload-email').value = cidadao.email || '';
+    $('#upload-date').min = todayISO();
+    $('#upload-date').value = todayISO();
+    $('#upload-ecopoint-name').value = ecopontoId ? String(ecopontoId) : '';
+    preencherMateriais();
+  }
+
+  function openUpload(id) {
+    prepararFormulario(id);
+    history.pushState(null, '', '#upload');
+    showScreen('upload', true);
+  }
+
+  function validatePhoto(file) {
+    var allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    var maxSize = 5 * 1024 * 1024;
+
+    if (!file) return 'Selecione uma imagem.';
+    if (allowedTypes.indexOf(file.type) === -1) return 'Formato inválido. Utilize JPG, PNG ou WEBP.';
+    if (file.size > maxSize) return 'A imagem deve possuir até 5 MB.';
+    return '';
+  }
+
+  function criarAgendamento(dados) {
+    return api('/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados)
+    });
+  }
+
+  function enviarFoto(protocolo, foto) {
+    var formData = new FormData();
+    formData.append('protocol', protocolo);
+    formData.append('photo', foto);
+    return api('/schedules/upload-photo', { method: 'POST', body: formData });
+  }
+
+  function initUpload() {
+    var form = $('#upload-form');
+    var photo = $('#upload-photo');
+    var preview = $('#upload-preview');
+
+    $('#upload-ecopoint-name').addEventListener('change', preencherMateriais);
+
+    $('#ecoGrid').addEventListener('click', function (ev) {
+      var button = ev.target.closest('[data-upload]');
+      if (button) openUpload(Number(button.getAttribute('data-upload')));
+    });
+
+    photo.addEventListener('change', function () {
+      clearUploadPreview();
+      uploadMessage('');
+
+      var file = photo.files[0];
+      if (!file) return;
+
+      var erro = validatePhoto(file);
+      if (erro) {
+        uploadMessage(erro, 'error');
+        photo.value = '';
+        return;
+      }
+
+      previewURL = URL.createObjectURL(file);
+      preview.src = previewURL;
+      preview.hidden = false;
+    });
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+
+      var file = photo.files[0];
+      var erro = validatePhoto(file);
+      if (erro) {
+        uploadMessage(erro, 'error');
+        return;
+      }
+
+      var dados = {
+        citizen_name: $('#upload-name').value.trim(),
+        citizen_email: $('#upload-email').value.trim(),
+        ecopoint_id: Number($('#upload-ecopoint-name').value),
+        category_id: Number($('#upload-category').value),
+        weight_kg: Number($('#upload-weight').value),
+        scheduled_date: $('#upload-date').value
+      };
+
+      var button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Enviando...';
+
+      try {
+        // 1. Cria o agendamento (só uma vez, mesmo se a foto falhar)
+        if (!protocoloPendente) {
+          uploadMessage('Criando agendamento...');
+          var agendamento = await criarAgendamento(dados);
+          protocoloPendente = agendamento.protocol;
+          dadosPendentes = JSON.stringify(dados);
+          salvarCidadao({ nome: dados.citizen_name, email: agendamento.citizen_email });
+          pontosPendentes = agendamento.ecopoints_earned;
+        } else if (dadosPendentes !== JSON.stringify(dados)) {
+          throw new Error('O agendamento ' + protocoloPendente + ' já foi criado. Mantenha os mesmos dados e reenvie só a foto.');
+        }
+
+        // 2. Envia a foto
+        uploadMessage('Enviando foto...');
+        await enviarFoto(protocoloPendente, file);
+
+        uploadMessage('Descarte registrado com sucesso! Protocolo: ' + protocoloPendente +
+          ' • +' + formatPts(pontosPendentes) + ' EcoPoints', 'success');
+
+        var ecopontoId = dados.ecopoint_id;
+        protocoloPendente = null;
+        dadosPendentes = null;
+        form.reset();
+        clearUploadPreview();
+        $('#upload-name').value = cidadao.nome || '';
+        $('#upload-email').value = cidadao.email || '';
+        $('#upload-date').value = todayISO();
+        $('#upload-ecopoint-name').value = String(ecopontoId);
+        preencherMateriais();
+
+        $('#cidadaoEmail').value = cidadao.email;
+        carregarDescartes().then(atualizarExtrato);
+      } catch (e) {
+        var texto = e.message;
+        if (protocoloPendente) {
+          texto += ' Protocolo ' + protocoloPendente + ' criado; tente enviar a foto novamente.';
+        }
+        uploadMessage(texto, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = protocoloPendente ? 'Reenviar foto' : 'Confirmar descarte';
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+     11. NAVEGAÇÃO SPA
      --------------------------------------------------------------------- */
   var SCREENS = ['inicio', 'ecopontos', 'extrato', 'recompensas', 'upload'];
 
@@ -531,8 +941,9 @@ var MATERIAL_META = {
       s.classList.toggle('is-active', s.getAttribute('data-screen') === name);
     });
 
+    var menu = name === 'upload' ? 'ecopontos' : name;
     $all('[data-route]').forEach(function (link) {
-      var active = link.getAttribute('data-route') === name && !link.classList.contains('logo') && !link.classList.contains('btn') && !link.classList.contains('text-link');
+      var active = link.getAttribute('data-route') === menu && !link.classList.contains('logo') && !link.classList.contains('btn') && !link.classList.contains('text-link');
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
@@ -562,11 +973,13 @@ var MATERIAL_META = {
       showScreen(location.hash.replace('#', ''), true);
     });
 
-    showScreen(location.hash.replace('#', '') || 'inicio', false);
+    var inicial = location.hash.replace('#', '') || 'inicio';
+    if (inicial === 'upload') prepararFormulario(null);
+    showScreen(inicial, false);
   }
 
   /* ---------------------------------------------------------------------
-     8. TEMA CLARO / ESCURO
+     12. TEMA CLARO / ESCURO
      --------------------------------------------------------------------- */
   function applyTheme(theme) {
     var dark = theme === 'dark';
@@ -589,7 +1002,7 @@ var MATERIAL_META = {
   }
 
   /* ---------------------------------------------------------------------
-     9. SPLASH (exatamente 3 segundos)
+     13. SPLASH (exatamente 3 segundos)
      --------------------------------------------------------------------- */
   function initSplash(onDone) {
     var splash = $('#splash');
@@ -620,7 +1033,7 @@ var MATERIAL_META = {
   }
 
   /* ---------------------------------------------------------------------
-     10. NEWSLETTER (abre após 20 s de navegação)
+     14. NEWSLETTER (abre após 20 s de navegação)
      --------------------------------------------------------------------- */
   var lastFocus = null;
 
@@ -644,10 +1057,6 @@ var MATERIAL_META = {
       document.body.classList.remove('is-locked');
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }, 300);
-  }
-
-  function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
   }
 
   function initNewsletter() {
@@ -705,465 +1114,38 @@ var MATERIAL_META = {
     setTimeout(openNewsletter, NEWSLETTER_MS);
   }
 
-
-  /* -----------------------------------------
-    TELA DE UPLOAD DE RESÍDUOS
-    ----------------------------------------- */
-
-  var selectedEcopoint = null;
-  var previewURL = null;
-
-  async function consultarAPI(rota, opcoes) {
-
-    const resposta = await fetch(
-        API_URL + rota,
-        opcoes
-    );
-
-    const resultado = await resposta.json();
-
-    if (!resposta.ok) {
-        throw new Error(
-            resultado.error || 'Erro na requisição.'
-        );
-    }
-
-    return resultado;
-}
-  // Limpa a pré-visualização anterior
-
-  function clearUploadPreview() {
-
-      var preview = $('#upload-preview');
-
-      if (previewURL) {
-          URL.revokeObjectURL(previewURL);
-          previewURL = null;
-      }
-
-      preview.removeAttribute('src');
-      preview.hidden = true;
-  }
-var ecopontosAPI = [];
-
-async function carregarEcopontos() {
-
-    ecopontosAPI = await consultarAPI('/ecopoints');
-
-    const select = $('#upload-ecopoint-name');
-
-    select.innerHTML =
-        '<option value="">Selecione o ecoponto</option>';
-
-    ecopontosAPI.forEach(function (ecoponto) {
-
-        const option = document.createElement('option');
-
-        option.value = ecoponto.id;
-        option.textContent = ecoponto.name;
-
-        select.appendChild(option);
-
-    });
-}
-function carregarCategorias() {
-
-    const id = Number($('#upload-ecopoint-name').value);
-
-    const ecoponto = ecopontosAPI.find(function (e) {
-        return e.id === id;
-    });
-
-    const select = $('#upload-category');
-
-    select.innerHTML =
-        '<option value="">Selecione o material</option>';
-
-    if (!ecoponto) {
-        return;
-    }
-
-    ecoponto.accepted_categories.forEach(function (categoria) {
-
-        const option = document.createElement('option');
-
-        option.value = categoria.id;
-        option.textContent = categoria.name;
-
-        select.appendChild(option);
-
-    });
-}
-
-async function criarAgendamento(dados) {
-
-    return await consultarAPI('/schedules', {
-
-        method: 'POST',
-
-        headers: {
-            'Content-Type': 'application/json'
-        },
-
-        body: JSON.stringify(dados)
-
-    });
-
-}
-
-async function enviarFoto(protocolo, foto) {
-
-    const formData = new FormData();
-
-    formData.append('protocol', protocolo);
-
-    formData.append('photo', foto);
-
-    return await consultarAPI('/schedules/upload-photo', {
-
-        method: 'POST',
-
-        body: formData
-
-    });
-
-}
-  // Abre a tela de upload
-
-  
-async function openUpload(id) {
-
-    var ecoponto = ECOPONTOS.find(function (e) {
-        return e.id === id;
-    });
-
-    if (!ecoponto) {
-        return;
-    }
-
-    selectedEcopoint = ecoponto;
-
-    $('#upload-form').reset();
-
-    clearUploadPreview();
-
-    $('#upload-message').textContent = '';
-    $('#upload-message').className = 'form-msg';
-
-    try {
-
-        await carregarEcopontos();
-
-        var ecopontoReal = ecopontosAPI.find(function (e) {
-
-            return e.name.startsWith(ecoponto.nome);
-
-        });
-
-        if (ecopontoReal) {
-
-            $('#upload-ecopoint-name').value =
-                String(ecopontoReal.id);
-
-        }
-
-        carregarCategorias();
-
-    } catch (erro) {
-
-        $('#upload-message').textContent = erro.message;
-        $('#upload-message').className = 'form-msg is-error';
-
-    }
-
-    history.pushState(null, '', '#upload');
-
-    showScreen('upload', true);
-}
-
-  // Validação da imagem
-
-  function validatePhoto(file) {
-
-      var allowedTypes = [
-          'image/jpeg',
-          'image/png',
-          'image/webp'
-      ];
-
-      var maxSize = 5 * 1024 * 1024;
-
-      if (!file) {
-          return 'Selecione uma imagem.';
-      }
-
-      if (allowedTypes.indexOf(file.type) === -1) {
-          return 'Formato inválido. Utilize JPG, PNG ou WEBP.';
-      }
-
-      if (file.size > maxSize) {
-          return 'A imagem deve possuir até 5 MB.';
-      }
-
-      return '';
-  }
-
-  // Inicialização da tela de upload
-
-  function initUpload() {
-
-      var form = $('#upload-form');
-
-      var photo = $('#upload-photo');
-
-      var preview = $('#upload-preview');
-
-      var message = $('#upload-message');
-
-      carregarEcopontos().catch(function (erro) {
-      console.error(erro);
-    });
-      $('#upload-ecopoint-name').addEventListener(
-        'change',
-        carregarCategorias
-      );
-
-      // Identifica o ecoponto selecionado
-
-      $('#ecoGrid').addEventListener('click', function (ev) {
-
-          var button = ev.target.closest('[data-upload]');
-
-          if (!button) {
-              return;
-          }
-
-          var id = Number(button.getAttribute('data-upload'));
-
-          openUpload(id);
-
-      });
-
-      // Exibe a pré-visualização da imagem
-
-      photo.addEventListener('change', function () {
-
-          clearUploadPreview();
-
-          message.textContent = '';
-
-          message.className = 'form-msg';
-
-          var file = photo.files[0];
-
-          if (!file) {
-              return;
-          }
-
-          var erro = validatePhoto(file);
-
-          if (erro) {
-
-              message.textContent = erro;
-
-              message.className = 'form-msg is-error';
-
-              photo.value = '';
-
-              return;
-          }
-
-          previewURL = URL.createObjectURL(file);
-
-          preview.src = previewURL;
-
-          preview.hidden = false;
-
-      });
-
-      // Validação do formulário
-
-      
-// Envio do formulário ao back-end
-
-let protocoloPendente = null;
-let dadosPendentes = null;
-
-form.addEventListener('submit', async function (ev) {
-
-    ev.preventDefault();
-
-    const file = photo.files[0];
-    const erro = validatePhoto(file);
-
-    if (erro) {
-        message.textContent = erro;
-        message.className = 'form-msg is-error';
-        return;
-    }
-
-    // Dados do formulário
-
-    const dados = {
-
-        citizen_name: $('#upload-name').value.trim(),
-
-        citizen_email: $('#upload-email').value.trim(),
-
-        ecopoint_id: Number($('#upload-ecopoint-name').value),
-
-        category_id: Number($('#upload-category').value),
-
-        weight_kg: Number($('#upload-weight').value),
-
-        scheduled_date: $('#upload-date').value
-
-    };
-
-    const button = form.querySelector('[type="submit"]');
-
-    button.disabled = true;
-    button.textContent = 'Enviando...';
-
-    message.className = 'form-msg';
-
-    try {
-
-        // 1. Criar o agendamento
-
-        if (!protocoloPendente) {
-
-            message.textContent = 'Criando agendamento...';
-
-            const agendamento = await criarAgendamento(dados);
-
-            console.log('Agendamento:', agendamento);
-
-            if (!agendamento.protocol) {
-                throw new Error('Protocolo não recebido.');
-            }
-
-            protocoloPendente = agendamento.protocol;
-            dadosPendentes = JSON.stringify(dados);
-
-        } else if (dadosPendentes !== JSON.stringify(dados)) {
-
-            throw new Error(
-                'Mantenha os dados do agendamento anterior.'
-            );
-
-        }
-
-        // 2. Enviar a foto
-
-        message.textContent = 'Enviando foto...';
-
-        const resultado = await enviarFoto(
-            protocoloPendente,
-            file
-        );
-
-        console.log('Upload:', resultado);
-
-        // 3. Confirmar o envio
-
-        message.textContent =
-            'Descarte registrado com sucesso! Protocolo: ' +
-            protocoloPendente;
-
-        message.className = 'form-msg is-success';
-
-        protocoloPendente = null;
-        dadosPendentes = null;
-
-        form.reset();
-
-        clearUploadPreview();
-
-        carregarCategorias();
-
-    } catch (erro) {
-
-        message.textContent = erro.message;
-
-        if (protocoloPendente) {
-            message.textContent +=
-                ' Protocolo: ' + protocoloPendente +
-                '. Tente enviar a foto novamente.';
-        }
-
-        message.className = 'form-msg is-error';
-
-        console.error(erro);
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = 'Confirmar descarte';
-
-    }
-
-});
-
-
-  }
-
-
-  
-/* -----------------------------------------
-   11. INICIALIZAÇÃO
-   ----------------------------------------- */
-
-document.addEventListener('DOMContentLoaded', function () {
-
+  /* ---------------------------------------------------------------------
+     15. INICIALIZAÇÃO
+     --------------------------------------------------------------------- */
+  document.addEventListener('DOMContentLoaded', function () {
     initTheme();
-
     renderSaldo(false);
-
-    renderFeatured();
-
-    renderEcopontos('todos');
-
-    renderHistorico(false);
-
     renderRecompensas();
-
-    // Busca os descartes na API e atualiza saldo, nível, meta, impacto e tabela
-    carregarDescartes().then(atualizarExtrato);
-
-    // Inicializa a nova tela
-
+    initExtrato();
     initUpload();
 
-    $all('.pill[data-filter]').forEach(function (pill) {
+    // Ecopontos e categorias primeiro: o extrato usa as categorias para os ícones
+    iniciarEcopontos().then(function () {
+      return carregarDescartes();
+    }).then(atualizarExtrato);
 
-        pill.addEventListener('click', function () {
+    $('.filter-bar').addEventListener('click', function (ev) {
+      var pill = ev.target.closest('.pill[data-filter]');
+      if (pill) setFilter(pill.getAttribute('data-filter'));
+    });
 
-            setFilter(pill.getAttribute('data-filter'));
-
-        });
-
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-action="recarregar"]')) iniciarEcopontos();
     });
 
     $('#rewardGrid').addEventListener('click', function (ev) {
-
-        var btn = ev.target.closest('[data-reward]');
-
-        if (btn) {
-            redeem(btn.getAttribute('data-reward'));
-        }
-
+      var btn = ev.target.closest('[data-reward]');
+      if (btn) redeem(btn.getAttribute('data-reward'));
     });
 
     initSplash(function () {
-
-        initRouter();
-
-        initNewsletter();
-
+      initRouter();
+      initNewsletter();
     });
-
-});
-
+  });
 })();
-

@@ -65,7 +65,7 @@
             <p>Entregue seus resíduos nos postos autorizados, acumule EcoPoints e resgate benefícios exclusivos para o cidadão paulistano.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#ecopontos" data-route="ecopontos"><span aria-hidden="true">📍</span> Encontrar Ecopontos</a>
-              <a class="btn btn-light" href="#recompensas" data-route="recompensas"><span aria-hidden="true"></span> Ver Recompensas</a>
+              <a class="btn btn-light" href="#recompensas" data-route="recompensas"><span aria-hidden="true">🎁</span> Ver Recompensas</a>
             </div>
           </section>
 
@@ -81,18 +81,18 @@
         <aside class="home-side" aria-label="Resumo do cidadão">
           <article class="card balance-card">
             <p class="eyebrow">Meu saldo ecológico</p>
-            <p class="balance-value"><strong data-saldo>1.250</strong> <span>pts</span></p>
-            <p class="level-badge"><span aria-hidden="true">🌟</span> Cidadão Sustentável • Nível Prata</p>
+            <p class="balance-value"><strong data-saldo>0</strong> <span>pts</span></p>
+            <p class="level-badge"><span aria-hidden="true">🌟</span> <span data-nivel>Cidadão Sustentável • Nível Bronze</span></p>
 
             <div class="goal">
               <div class="goal-head">
                 <span>Meta Mensal de Reciclagem</span>
-                <span>75%</span>
+                <span id="inicioMetaTexto">0%</span>
               </div>
-              <div class="progress" role="progressbar" aria-label="Meta mensal de reciclagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
-                <span class="progress-bar" style="width: 75%"></span>
+              <div class="progress" data-meta role="progressbar" aria-label="Meta mensal de reciclagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="progress-bar" style="width: 0%"></span>
               </div>
-              <p>Faltam 250 pontos para subir ao Nível Ouro e liberar 20% de bônus!</p>
+              <p id="inicioProximo">Registre seu primeiro descarte para começar a pontuar!</p>
             </div>
           </article>
 
@@ -101,17 +101,17 @@
             <div class="impact-grid impact-grid-3">
               <article class="impact-card">
                 <span class="impact-icon" aria-hidden="true">🌿</span>
-                <strong>18.5</strong>
+                <strong data-impact-num="co2">0.0</strong>
                 <span>kg CO₂ evitado</span>
               </article>
               <article class="impact-card">
                 <span class="impact-icon" aria-hidden="true">💧</span>
-                <strong>340</strong>
+                <strong data-impact-num="agua">0</strong>
                 <span>Litros água</span>
               </article>
               <article class="impact-card">
                 <span class="impact-icon" aria-hidden="true">⚡</span>
-                <strong>42</strong>
+                <strong data-impact-num="energia">0.0</strong>
                 <span>kWh energia</span>
               </article>
             </div>
@@ -130,11 +130,6 @@
       <div class="card filter-bar" role="toolbar" aria-label="Filtrar ecopontos por material">
         <span class="filter-label">Filtrar por material:</span>
         <button class="pill is-active" type="button" data-filter="todos" aria-pressed="true">Todos</button>
-        <button class="pill" type="button" data-filter="plasticos" aria-pressed="false"><span aria-hidden="true">🧴</span> Plásticos</button>
-        <button class="pill" type="button" data-filter="papeis" aria-pressed="false"><span aria-hidden="true">📦</span> Papéis</button>
-        <button class="pill" type="button" data-filter="metais" aria-pressed="false"><span aria-hidden="true">🥫</span> Metais</button>
-        <button class="pill" type="button" data-filter="vidros" aria-pressed="false"><span aria-hidden="true">🍾</span> Vidro</button>
-        <button class="pill" type="button" data-filter="eletronicos" aria-pressed="false"><span aria-hidden="true">💻</span> Eletrônicos</button>
       </div>
 
       <p class="sr-only" id="ecoCount" aria-live="polite"></p>
@@ -335,21 +330,30 @@
         <p>Acompanhe seu saldo em tempo real, evolução mensal e o histórico detalhado dos seus descartes sustentáveis.</p>
       </header>
 
+      <form class="card citizen-form" id="cidadaoForm" novalidate>
+        <label for="cidadaoEmail">E-mail cadastrado nos descartes</label>
+        <div class="citizen-form-row">
+          <input id="cidadaoEmail" name="email" type="email" autocomplete="email" placeholder="ex: carlos@email.com" aria-describedby="cidadaoMsg" required>
+          <button class="btn btn-primary" type="submit">Consultar extrato</button>
+        </div>
+        <p class="form-msg" id="cidadaoMsg" aria-live="polite"></p>
+      </form>
+
       <p class="alert alert-error" id="extratoAviso" role="status" hidden></p>
 
       <div class="extrato-grid">
         <article class="card statement-balance">
           <p class="eyebrow">Saldo acumulado atual</p>
-          <p class="balance-value"><strong data-saldo>1.250</strong> <span>pts</span></p>
-          <p class="level-badge level-badge-block"><span aria-hidden="true">🌟</span> <span id="extratoNivel">Cidadão Sustentável • Nível Prata</span></p>
-          <p class="muted">Você já reciclou <strong id="extratoKgMes">28.7 kg</strong> este mês. <span id="extratoProximo">Continue assim para atingir o Nível Ouro!</span></p>
+          <p class="balance-value"><strong data-saldo>0</strong> <span>pts</span></p>
+          <p class="level-badge level-badge-block"><span aria-hidden="true">🌟</span> <span id="extratoNivel" data-nivel>Cidadão Sustentável • Nível Bronze</span></p>
+          <p class="muted">Você já reciclou <strong id="extratoKgMes">0.0 kg</strong> este mês. <span id="extratoProximo">Continue assim para atingir o Nível Prata!</span></p>
 
           <div class="goal">
             <div class="goal-head">
               <span>Meta Mensal de Reciclagem</span>
               <span id="extratoMetaTexto">0 / 10 kg</span>
             </div>
-            <div class="progress" id="extratoMetaBarra" role="progressbar" aria-label="Meta mensal de reciclagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress" id="extratoMetaBarra" data-meta role="progressbar" aria-label="Meta mensal de reciclagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <span class="progress-bar" id="extratoMetaPreenchimento" style="width: 0%"></span>
             </div>
           </div>
@@ -412,7 +416,7 @@
         </div>
         <div class="balance-chip" aria-live="polite">
           <span>Saldo disponível:</span>
-          <strong><span data-saldo>1.250</span> <small>pts</small></strong>
+          <strong><span data-saldo>0</span> <small>pts</small></strong>
         </div>
       </header>
 
