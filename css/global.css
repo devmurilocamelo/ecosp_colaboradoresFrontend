@@ -1,30 +1,30 @@
 /* =========================================================================
    EcoSP Experience · Totem & App — Módulo E
    global.css — único arquivo de estilos do projeto
-   Paleta oficial: #1C3144 · #1B9AAA · #5A64C4 · #EDF5FC · #0CB8AD (+ #FFFFFF)
+   Paleta oficial: #1C3144 · #1B9AAA · #5A64C4 · #EDF5FC · #147A87 (+ #FFFFFF)
    ========================================================================= */
 
 /* ---------- 1. Design tokens (tema claro) ---------- */
 :root {
   /* Paleta EcoSP */
   --navy: #1C3144;        /* Azul-marinho · títulos e cabeçalho */
-  --petrol: #1B9AAA;      /* Azul-petróleo · ações e destaques */
-  --violet: #5A64C4;      /* Azul-violeta · pontos e recompensas */
+  --petrol: #57dbec;      /* Azul-petróleo · ações e destaques */
+  --violet: #5a64c4;      /* Azul-violeta · pontos e recompensas */
   --ice: #EDF5FC;         /* Branco azulado · fundo da página */
-  --turquoise: #0CB8AD;   /* Turquesa · ícones e detalhes */
+  --turquoise: #1B9AAA;   /* Azul-petróleo · ícones e detalhes */
   --white: #FFFFFF;       /* Cards e superfícies */
 
   /* Papéis de cor */
   --bg: var(--ice);
   --surface: var(--white);
   --surface-soft: #F4F8FC;
-  --border: #D6E3EF;
+  --border: #0941b9;
   --border-strong: #C3D4E4;
   --text: var(--navy);
   --muted: #4E6275;
 
-  --primary: #147A87;          /* tom derivado do petróleo: texto branco com contraste AA */
-  --primary-hover: #10646F;
+  --primary: #1b4daa;          /* Azul-petróleo da paleta oficial */
+  --primary-hover: #5A64C4;
   --on-primary: #FFFFFF;
   --highlight: var(--petrol);
 
@@ -32,19 +32,19 @@
   --points-soft: #ECEDFA;
 
   --detail: var(--turquoise);
-  --detail-soft: #E1F5F4;
-  --detail-ink: #0B7F78;
+  --detail-soft: #E8F1FA;
+  --detail-ink: #5A64C4;
 
   --danger: #B3362A;
   --danger-soft: #FBE9E7;
   --danger-border: #F0B4AC;
-  --success-soft: #E1F5F4;
-  --success-border: #9EDCD8;
+  --success-soft: #E8F1FA;
+  --success-border: #A8C9E3;
 
-  --hero-bg: linear-gradient(135deg, #DCF3F2 0%, #E5ECFA 100%);
-  --hero-border: #BCE2E4;
+  --hero-bg: linear-gradient(135deg, #EDF5FC 0%, #E5ECFA 100%);
+  --hero-border: #C9DAEA;
   --progress-bg: #E2EAF2;
-  --progress-fill: linear-gradient(90deg, var(--turquoise) 0%, var(--petrol) 100%);
+  --progress-fill: linear-gradient(90deg, var(--petrol) 0%, var(--violet) 100%);
 
   --shadow-sm: 0 1px 2px rgba(28, 49, 68, 0.05);
   --shadow-card: 0 1px 2px rgba(28, 49, 68, 0.04), 0 6px 18px rgba(28, 49, 68, 0.06);
@@ -76,23 +76,23 @@
   --text: #EDF5FC;
   --muted: #9FB2C4;
 
-  --primary: #3CC2D1;
-  --primary-hover: #5FD0DC;
+  --primary: #62a3f1;
+  --primary-hover: #3CC2D1;
   --on-primary: #0F1B27;
-  --highlight: #3CC2D1;
+  --highlight: #1B9AAA;
 
   --points: #8C94F0;
   --points-soft: rgba(140, 148, 240, 0.16);
 
-  --detail: #2ED3C8;
-  --detail-soft: rgba(46, 211, 200, 0.14);
-  --detail-ink: #2ED3C8;
+  --detail: #1b89aa;
+  --detail-soft: rgba(27, 154, 170, 0.14);
+  --detail-ink: #acc4f1;
 
   --danger: #FF8A80;
   --danger-soft: rgba(255, 138, 128, 0.12);
   --danger-border: rgba(255, 138, 128, 0.45);
-  --success-soft: rgba(46, 211, 200, 0.12);
-  --success-border: rgba(46, 211, 200, 0.45);
+  --success-soft: rgba(27, 154, 170, 0.12);
+  --success-border: rgba(27, 154, 170, 0.45);
 
   --hero-bg: linear-gradient(135deg, #12313A 0%, #1A2649 100%);
   --hero-border: #24485A;
@@ -275,7 +275,7 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 .btn:active { transform: scale(0.98); }
 
 .btn-primary { background: var(--primary); color: var(--on-primary); }
-.btn-primary:hover { background: var(--primary-hover); box-shadow: 0 8px 18px rgba(20, 122, 135, 0.28); transform: translateY(-1px); }
+.btn-primary:hover { background: var(--primary-hover); }
 
 .btn-light { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn-light:hover { border-color: var(--primary); box-shadow: var(--shadow-card); transform: translateY(-1px); }
@@ -513,7 +513,7 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 6px 16px rgba(20, 122, 135, 0.28);
+  box-shadow: 0 6px 16px rgba(27, 154, 170, 0.28);
 }
 
 .eco-grid {
@@ -630,6 +630,161 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   text-align: center;
   color: var(--muted);
 }
+
+
+
+/* =========================================
+   TELA DE UPLOAD DE RESÍDUOS
+   ========================================= */
+
+.upload-container {
+    max-width: 650px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.upload-form {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.upload-form h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+/* Organização dos campos */
+
+.upload-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.upload-group label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* Campos de texto, número, data e seleção */
+
+.upload-group input,
+.upload-group select {
+    width: 100%;
+    padding: 14px;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--text);
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.upload-group input:focus,
+.upload-group select:focus {
+    outline: 2px solid var(--primary);
+}
+
+.upload-group input[readonly] {
+    color: var(--muted);
+    background-color: var(--surface-soft);
+}
+
+/* Área de seleção da imagem */
+
+.upload-area {
+    min-height: 180px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-soft);
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.upload-area:hover {
+    border-color: var(--primary);
+    background-color: var(--detail-soft);
+}
+
+.upload-icon {
+    font-size: 38px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.upload-group input[type="file"] {
+    padding: 10px;
+}
+
+/* Pré-visualização da imagem */
+
+.upload-preview {
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: var(--radius);
+    background-color: var(--surface-soft);
+}
+
+.upload-preview[hidden] {
+    display: none;
+}
+
+/* Botão de descarte nos ecopontos */
+
+.eco-card .upload-button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Botão desabilitado durante o envio */
+
+.upload-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVIDADE DA TELA DE UPLOAD
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .upload-container {
+        width: 100%;
+    }
+
+    .upload-form {
+        padding: 18px;
+    }
+
+    .upload-form h2 {
+        font-size: 20px;
+    }
+
+    .upload-area {
+        min-height: 150px;
+    }
+
+}
+
+
 
 /* ---------- 12. Tela Extrato ---------- */
 .extrato-grid {
@@ -787,7 +942,7 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 .splash-logo {
   font-size: 72px;
   line-height: 1;
-  filter: drop-shadow(0 0 22px rgba(12, 184, 173, 0.55));
+  filter: drop-shadow(0 0 22px rgba(27, 154, 170, 0.55));
   animation: logoPulse 1.6s ease-in-out infinite, logoSpin 6s linear infinite;
 }
 @keyframes logoPulse {
@@ -802,15 +957,15 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   margin-top: 14px;
   font-size: 28px;
   font-weight: 900;
-  background: linear-gradient(90deg, #2ED3C8 0%, #3CC2D1 55%, #8C94F0 100%);
+  background: linear-gradient(90deg, #1B9AAA 0%, #3CC2D1 55%, #5A64C4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .splash-subtitle { font-size: 14px; color: #9FB2C4; }
 .splash-progress { width: min(360px, 80vw); height: 7px; margin-top: 14px; background: #24384C; }
-.splash-progress .progress-bar { background: linear-gradient(90deg, var(--turquoise), #3CC2D1); }
-.splash-percent { font-size: 13px; font-weight: 800; color: #2ED3C8; font-variant-numeric: tabular-nums; }
+.splash-progress .progress-bar { background: linear-gradient(90deg, #1B9AAA, #5A64C4); }
+.splash-percent { font-size: 13px; font-weight: 800; color: #64C6D2; font-variant-numeric: tabular-nums; }
 
 /* ---------- 15. Modal da newsletter ---------- */
 .modal-overlay {
@@ -968,12 +1123,26 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   .bottom-link span { font-size: 20px; line-height: 1.1; transition: transform var(--fast) var(--ease); }
   .bottom-link.is-active { color: var(--primary); }
   .bottom-link.is-active span { transform: translateY(-2px) scale(1.1); }
+  /* Tela de upload de resíduos */
+
+  .upload-container { width: 100%; }
+  .upload-form { padding: 18px; }
+  .upload-form h2 { font-size: 20px; }
+  .upload-area { min-height: 150px; }
 }
 
 @media (max-width: 400px) {
   .home-side .impact-grid-3 { gap: 8px; }
   .impact-card { padding: 16px 6px 12px; }
   .hero-actions .btn { padding: 0 16px; }
+  /* Tela de upload de resíduos */
+  .upload-form { padding: 14px; gap: 16px; }
+
+.upload-group input,
+.upload-group select { padding: 10px; }
+
+.upload-area { padding: 15px; min-height: 130px;
+}
 }
 
 /* ---------- 18. Movimento reduzido ---------- */
