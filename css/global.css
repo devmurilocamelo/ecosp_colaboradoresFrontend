@@ -641,6 +641,45 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   color: var(--muted);
 }
 
+/* Alinhamento e acabamento visual para ícones SVG formais coloridos */
+.logo-icon,
+.impact-icon,
+.upload-icon,
+.reward-icon,
+.modal-icon,
+.eco-address span,
+.eco-desc span,
+.eco-footer span:first-child,
+.reward-cost,
+.material-cell,
+.alert strong span,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.splash-logo,
+.impact-icon,
+.upload-icon,
+.modal-icon {
+  justify-content: center;
+}
+
+.modal-icon {
+  margin-inline: auto;
+}
+
+/* Mantém os ícones de filtro legíveis quando a pílula está selecionada */
+.pill.is-active svg {
+  stroke: currentColor;
+}
+
+/* Suaviza o brilho dos ícones no modo escuro */
+[data-theme="dark"] svg {
+  filter: brightness(1.15);
+}
+
 @media (max-width: 600px) {
   .citizen-form-row { flex-direction: column; }
 }

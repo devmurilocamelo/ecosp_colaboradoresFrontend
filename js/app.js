@@ -23,14 +23,41 @@
   ];
   var FATORES = { co2: 1.8, agua: 25, energia: 4, arvores: 0.05 };
 
-  var MATERIAL_META = {
-    plasticos:   { label: 'Plásticos',   icon: '🧴', cls: 'tag-plasticos' },
-    papeis:      { label: 'Papéis',      icon: '📦', cls: 'tag-papeis' },
-    metais:      { label: 'Metais',      icon: '🥫', cls: 'tag-metais' },
-    vidros:      { label: 'Vidros',      icon: '🍾', cls: 'tag-vidros' },
-    eletronicos: { label: 'Eletrônicos', icon: '💻', cls: 'tag-eletronicos' }
+  // Ícones SVG formais e coloridos (estilo Duotone)
+  var SVGS = {
+    recycle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>',
+    plastic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M8 4h8l1 3v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7l1-3Z" fill="#EF4444" fill-opacity="0.16"/><path d="M7 12h10"/></svg>',
+    box: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" fill="#3B82F6" fill-opacity="0.16"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+    metal: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3" fill="#F59E0B" fill-opacity="0.22"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/></svg>',
+    glass: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 2v5l3 3v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V10l3-3" fill="#22C55E" fill-opacity="0.18"/></svg>',
+    cpu: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2" fill="#8B5CF6" fill-opacity="0.16"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>',
+    oil: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#EAB308" fill-opacity="0.22" stroke="#CA8A04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+    pin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#0EA5E9" fill-opacity="0.18" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="none"/></svg>',
+    phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#10B981" fill-opacity="0.16" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#6366F1" fill-opacity="0.16" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    coin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#F59E0B" fill-opacity="0.22" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/><path d="M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>',
+    gift: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" fill="#8B5CF6" fill-opacity="0.2"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+    alert: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#EF4444" fill-opacity="0.18" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    checkCircle: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#10B981" fill-opacity="0.18" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#FBBF24" fill-opacity="0.28" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+    moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#6366F1" fill-opacity="0.2" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
   };
-  var ICONE_POR_NOME = { plastic: '🧴', box: '📦', metal: '🥫', glass: '🍾', cpu: '💻', oil: '🛢️' };
+
+  var MATERIAL_META = {
+    plasticos:   { label: 'Plásticos',   icon: SVGS.plastic, cls: 'tag-plasticos' },
+    papeis:      { label: 'Papéis',      icon: SVGS.box,     cls: 'tag-papeis' },
+    metais:      { label: 'Metais',      icon: SVGS.metal,   cls: 'tag-metais' },
+    vidros:      { label: 'Vidros',      icon: SVGS.glass,   cls: 'tag-vidros' },
+    eletronicos: { label: 'Eletrônicos', icon: SVGS.cpu,     cls: 'tag-eletronicos' }
+  };
+  var ICONE_POR_NOME = {
+    plastic: SVGS.plastic,
+    box: SVGS.box,
+    metal: SVGS.metal,
+    glass: SVGS.glass,
+    cpu: SVGS.cpu,
+    oil: SVGS.oil
+  };
 
   var STATUS_LABEL = { Concluido: 'Concluído', Pendente: 'Pendente', Cancelado: 'Cancelado' };
 
@@ -46,12 +73,66 @@
   };
 
   var RECOMPENSAS = [
-    { id: 'iptu', categoria: 'Prefeitura SP', icone: '🏡', titulo: 'Desconto de R$ 30 no IPTU Verde', curto: 'Desconto R$ 30 IPTU Verde', descricao: 'Abatimento direto na guia de pagamento anual do IPTU para imóveis residenciais da capital.', custo: 500, estoque: 'Disponível' },
-    { id: 'bilhete', categoria: 'Mobilidade Urbana', icone: '🚌', titulo: 'Crédito no Bilhete Único (R$ 15)', curto: 'Crédito Bilhete Único', descricao: 'Recarga automática no cartão SPTrans utilizável em toda a rede de ônibus e metrô de SP.', custo: 250, estoque: 'Disponível' },
-    { id: 'feira', categoria: 'Alimentação Saudável', icone: '🥗', titulo: 'Voucher R$ 20 na Feira Orgânica', curto: 'Voucher Feira Orgânica', descricao: 'Vale-compras aceito em bancas conveniadas de produtos orgânicos nas praças públicas.', custo: 180, estoque: 'Disponível' },
-    { id: 'muda', categoria: 'Arborização Urbana', icone: '🌱', titulo: 'Muda de Árvore Nativa', curto: 'Muda de Árvore Nativa', descricao: 'Muda de espécie nativa da Mata Atlântica (Ipê, Pitangueira ou Quaresmeira) para plantio urbano.', custo: 120, estoque: 'Disponível' },
-    { id: 'composteira', categoria: 'Casa Sustentável', icone: '🪱', titulo: 'Kit Composteira Doméstica', curto: 'Kit Composteira Doméstica', descricao: 'Composteira compacta de 3 andares com serragem e manual para reciclagem de restos de cozinha.', custo: 800, estoque: 'Últimas unidades' },
-    { id: 'ecobag', categoria: 'Acessórios', icone: '🛍️', titulo: 'Ecobag 100% Algodão Reciclado', curto: 'Ecobag Algodão Reciclado', descricao: 'Sacola ecológica resistente estampada com arte exclusiva da campanha EcoSP Recicla.', custo: 80, estoque: 'Disponível' }
+    {
+      id: 'iptu',
+      categoria: 'Prefeitura SP',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" fill="#3B82F6" fill-opacity="0.16"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>',
+      titulo: 'Desconto de R$ 30 no IPTU Verde',
+      curto: 'Desconto R$ 30 IPTU Verde',
+      descricao: 'Abatimento direto na guia de pagamento anual do IPTU para imóveis residenciais da capital.',
+      custo: 500,
+      estoque: 'Disponível'
+    },
+    {
+      id: 'bilhete',
+      categoria: 'Mobilidade Urbana',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" fill="#0EA5E9" fill-opacity="0.16"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>',
+      titulo: 'Crédito no Bilhete Único (R$ 15)',
+      curto: 'Crédito Bilhete Único',
+      descricao: 'Recarga automática no cartão SPTrans utilizável em toda a rede de ônibus e metrô de SP.',
+      custo: 250,
+      estoque: 'Disponível'
+    },
+    {
+      id: 'feira',
+      categoria: 'Alimentação Saudável',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" fill="#F59E0B" fill-opacity="0.18"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
+      titulo: 'Voucher R$ 20 na Feira Orgânica',
+      curto: 'Voucher Feira Orgânica',
+      descricao: 'Vale-compras aceito em bancas conveniadas de produtos orgânicos nas praças públicas.',
+      custo: 180,
+      estoque: 'Disponível'
+    },
+    {
+      id: 'muda',
+      categoria: 'Arborização Urbana',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" fill="#10B981" fill-opacity="0.22"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" fill="#10B981" fill-opacity="0.22"/></svg>',
+      titulo: 'Muda de Árvore Nativa',
+      curto: 'Muda de Árvore Nativa',
+      descricao: 'Muda de espécie nativa da Mata Atlântica (Ipê, Pitangueira ou Quaresmeira) para plantio urbano.',
+      custo: 120,
+      estoque: 'Disponível'
+    },
+    {
+      id: 'composteira',
+      categoria: 'Casa Sustentável',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2" fill="#14B8A6" fill-opacity="0.22"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      titulo: 'Kit Composteira Doméstica',
+      curto: 'Kit Composteira Doméstica',
+      descricao: 'Composteira compacta de 3 andares com serragem e manual para reciclagem de restos de cozinha.',
+      custo: 800,
+      estoque: 'Últimas unidades'
+    },
+    {
+      id: 'ecobag',
+      categoria: 'Acessórios',
+      icone: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" fill="#8B5CF6" fill-opacity="0.18"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      titulo: 'Ecobag 100% Algodão Reciclado',
+      curto: 'Ecobag Algodão Reciclado',
+      descricao: 'Sacola ecológica resistente estampada com arte exclusiva da campanha EcoSP Recicla.',
+      custo: 80,
+      estoque: 'Disponível'
+    }
   ];
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -149,7 +230,7 @@
   function metaMaterial(cat) {
     return MATERIAL_META[cat.slug] || {
       label: cat.name,
-      icon: ICONE_POR_NOME[cat.icon_name] || '♻️',
+      icon: ICONE_POR_NOME[cat.icon_name] || SVGS.recycle,
       cls: ''
     };
   }
@@ -301,11 +382,11 @@
           (status ? '<span class="eco-status ' + (status.aberto ? 'is-open' : 'is-closed') + '">' + status.texto + '</span>' : '') +
         '</div>' +
         '<h3>' + escapeHTML(e.nome) + '</h3>' +
-        '<p class="eco-address"><span aria-hidden="true">📍</span> ' + escapeHTML(e.endereco) + ' • ' + escapeHTML(e.bairro) + '</p>' +
-        (e.telefone ? '<p class="eco-desc"><span aria-hidden="true">📞</span> ' + escapeHTML(e.telefone) + '</p>' : '') +
+        '<p class="eco-address"><span aria-hidden="true">' + SVGS.pin + '</span> ' + escapeHTML(e.endereco) + ' • ' + escapeHTML(e.bairro) + '</p>' +
+        (e.telefone ? '<p class="eco-desc"><span aria-hidden="true">' + SVGS.phone + '</span> ' + escapeHTML(e.telefone) + '</p>' : '') +
         '<div class="tags" aria-label="Materiais aceitos">' + tags + '</div>' +
         '<div class="eco-footer">' +
-          '<span>🕒 ' + (status ? e.abre + ' às ' + e.fecha : escapeHTML(e.horarioTexto)) + '</span>' +
+          '<span><span aria-hidden="true">' + SVGS.clock + '</span> ' + (status ? e.abre + ' às ' + e.fecha : escapeHTML(e.horarioTexto)) + '</span>' +
           (e.selo ? '<span class="bonus-tag">' + e.selo + '</span>' : '') +
         '</div>' +
         '<button class="btn btn-primary upload-button" type="button" data-upload="' + e.id + '">Registrar descarte</button>' +
@@ -407,7 +488,7 @@
     return {
       data: i.scheduled_date,
       ecoponto: i.ecopoint_name,
-      icone: cat ? metaMaterial(cat).icon : '♻️',
+      icone: cat ? metaMaterial(cat).icon : SVGS.recycle,
       material: i.category_name,
       peso: Number(i.weight_kg),
       pontos: Number(i.ecopoints_earned),
@@ -544,7 +625,7 @@
         '<tr' + (highlightFirst && i === 0 ? ' class="is-new"' : '') + '>' +
           '<td data-label="Data">' + formatDate(h.data) + '</td>' +
           '<td data-label="Ecoponto">' + escapeHTML(h.ecoponto) + '</td>' +
-          '<td data-label="Material"><span><span aria-hidden="true">' + h.icone + '</span> ' + escapeHTML(h.material) + '</span></td>' +
+          '<td data-label="Material"><span class="material-cell"><span aria-hidden="true">' + h.icone + '</span> ' + escapeHTML(h.material) + '</span></td>' +
           '<td data-label="Peso (kg)">' + (h.peso ? formatKg(h.peso) : '—') + '</td>' +
           '<td data-label="Pontos" class="' + (saida ? 'pts-minus' : 'pts-plus') + '">' + (saida ? '−' + formatPts(-h.pontos) : '+' + formatPts(h.pontos)) + ' pts</td>' +
           '<td data-label="Status"><span class="status' + (saida ? ' status-redeem' : '') + '">' + escapeHTML(h.status) + '</span></td>' +
@@ -609,7 +690,7 @@
           '<h3>' + r.titulo + '</h3>' +
           '<p class="reward-desc">' + r.descricao + '</p>' +
           '<div class="reward-meta">' +
-            '<span class="reward-cost"><span aria-hidden="true">🪙</span> ' + formatPts(r.custo) + ' EcoPoints</span>' +
+            '<span class="reward-cost"><span aria-hidden="true">' + SVGS.coin + '</span> ' + formatPts(r.custo) + ' EcoPoints</span>' +
             '<span class="reward-stock">' + r.estoque + '</span>' +
           '</div>' +
           '<button class="btn btn-primary btn-block" type="button" data-reward="' + r.id + '">Resgatar Benefício</button>' +
@@ -642,7 +723,7 @@
 
     if (!cidadao.email) {
       showAlert('error',
-        '<strong><span aria-hidden="true">⚠️</span> Identifique-se primeiro!</strong>' +
+        '<strong><span aria-hidden="true">' + SVGS.alert + '</span> Identifique-se primeiro!</strong>' +
         'Informe seu e-mail na tela <a class="text-link" href="#extrato" data-route="extrato">Extrato de Pontos</a> para usar seus EcoPoints.'
       );
       return;
@@ -653,7 +734,7 @@
     if (state.saldo < r.custo) {
       var faltam = r.custo - state.saldo;
       showAlert('error',
-        '<strong><span aria-hidden="true">⚠️</span> Saldo insuficiente!</strong>' +
+        '<strong><span aria-hidden="true">' + SVGS.alert + '</span> Saldo insuficiente!</strong>' +
         'Você possui <strong>' + formatPts(state.saldo) + ' EcoPoints</strong>, mas o item <em>' + r.curto + '</em> requer <strong>' + formatPts(r.custo) + ' EcoPoints</strong>. ' +
         'Faltam <strong>' + formatPts(faltam) + ' pontos</strong> — realize mais descartes nos ecopontos para acumular pontos.'
       );
@@ -665,7 +746,7 @@
       email: cidadao.email,
       data: todayISO(),
       ecoponto: 'Catálogo de Recompensas',
-      icone: '🎁',
+      icone: SVGS.gift,
       material: 'Resgate: ' + r.curto,
       peso: 0,
       pontos: -r.custo,
@@ -678,7 +759,7 @@
     renderSaldo(true);
     renderHistorico(true);
     showAlert('success',
-      '<strong><span aria-hidden="true">🎉</span> Benefício resgatado com sucesso!</strong>' +
+      '<strong><span aria-hidden="true">' + SVGS.checkCircle + '</span> Benefício resgatado com sucesso!</strong>' +
       'Você resgatou: <em>' + r.curto + '</em> (−' + formatPts(r.custo) + ' EcoPoints).<br>' +
       'Código do seu Voucher: <span class="voucher-code">' + code + '</span> (apresente no estabelecimento parceiro).'
     );
@@ -931,7 +1012,7 @@
     var btn = $('#themeToggle');
     btn.setAttribute('aria-pressed', String(dark));
     btn.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
-    $('span', btn).textContent = dark ? '☀️' : '🌙';
+    $('span', btn).innerHTML = dark ? SVGS.sun : SVGS.moon;
   }
 
   function initTheme() {
@@ -1036,7 +1117,7 @@
       input.classList.remove('is-invalid');
       input.removeAttribute('aria-invalid');
       msg.className = 'form-msg is-success';
-      msg.textContent = '✅ Inscrição confirmada! Você receberá as novidades da EcoSP.';
+      msg.textContent = 'Inscrição confirmada! Você receberá as novidades da EcoSP.';
       form.querySelector('button').disabled = true;
       setTimeout(closeNewsletter, 1800);
     });
