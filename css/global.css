@@ -641,7 +641,6 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   color: var(--muted);
 }
 
-/* Alinhamento e acabamento visual para ícones SVG formais coloridos */
 .logo-icon,
 .impact-icon,
 .upload-icon,
@@ -670,12 +669,10 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
   margin-inline: auto;
 }
 
-/* Mantém os ícones de filtro legíveis quando a pílula está selecionada */
 .pill.is-active svg {
   stroke: currentColor;
 }
 
-/* Suaviza o brilho dos ícones no modo escuro */
 [data-theme="dark"] svg {
   filter: brightness(1.15);
 }

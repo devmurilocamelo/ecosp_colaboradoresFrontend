@@ -23,7 +23,6 @@
   ];
   var FATORES = { co2: 1.8, agua: 25, energia: 4, arvores: 0.05 };
 
-  // Ícones SVG formais e coloridos (estilo Duotone)
   var SVGS = {
     recycle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>',
     plastic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M8 4h8l1 3v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7l1-3Z" fill="#EF4444" fill-opacity="0.16"/><path d="M7 12h10"/></svg>',
