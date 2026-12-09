@@ -865,6 +865,27 @@ main.container { padding-top: 32px; padding-bottom: 56px; }
 }
 .status-redeem { background: var(--points-soft); color: var(--points); }
 
+.history-photo {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  vertical-align: middle;
+  transition: transform var(--fast) var(--ease);
+}
+.history-photo:hover,
+.history-photo:focus-visible { transform: scale(1.06); }
+.history-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.history-photo-empty { color: var(--muted); font-size: 13px; }
+
 .balance-chip {
   flex-shrink: 0;
   padding: 14px 20px;

@@ -491,8 +491,20 @@
       material: i.category_name,
       peso: Number(i.weight_kg),
       pontos: Number(i.ecopoints_earned),
-      status: STATUS_LABEL[i.status] || i.status
+      status: STATUS_LABEL[i.status] || i.status,
+      foto: urlFoto(i.photo_path)
     };
+  }
+
+  function urlFoto(caminho) {
+    if (!caminho) return '';
+    return API_BASE.replace(/\/api\/?$/, '') + '/' + encodeURI(String(caminho).replace(/^\/+/, ''));
+  }
+
+  function celulaFoto(h) {
+    if (!h.foto) return '<span class="history-photo-empty">—</span>';
+    return '<a class="history-photo" href="' + escapeHTML(h.foto) + '" target="_blank" rel="noopener" title="Abrir foto do descarte">' +
+      '<img src="' + escapeHTML(h.foto) + '" alt="Foto do descarte de ' + escapeHTML(h.material) + '" loading="lazy"></a>';
   }
 
   function mostrarAvisoExtrato(texto) {
@@ -614,7 +626,7 @@
 
     if (!lista.length) {
       $('#historyBody').innerHTML =
-        '<tr><td class="empty-row" colspan="6">' + escapeHTML(mensagemHistorico || 'Nenhuma movimentação ainda.') + '</td></tr>';
+        '<tr><td class="empty-row" colspan="7">' + escapeHTML(mensagemHistorico || 'Nenhuma movimentação ainda.') + '</td></tr>';
       return;
     }
 
@@ -628,9 +640,20 @@
           '<td data-label="Peso (kg)">' + (h.peso ? formatKg(h.peso) : '—') + '</td>' +
           '<td data-label="Pontos" class="' + (saida ? 'pts-minus' : 'pts-plus') + '">' + (saida ? '−' + formatPts(-h.pontos) : '+' + formatPts(h.pontos)) + ' pts</td>' +
           '<td data-label="Status"><span class="status' + (saida ? ' status-redeem' : '') + '">' + escapeHTML(h.status) + '</span></td>' +
+          '<td data-label="Foto">' + celulaFoto(h) + '</td>' +
         '</tr>'
       );
     }).join('');
+
+    $all('#historyBody .history-photo img').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var link = img.parentNode;
+        var aviso = document.createElement('span');
+        aviso.className = 'history-photo-empty';
+        aviso.textContent = 'Indisponível';
+        link.parentNode.replaceChild(aviso, link);
+      });
+    });
   }
 
   function atualizarExtrato() {
